@@ -1,41 +1,45 @@
 # WISP — Toy Universe
 
-WISP is an original, portrait-first arcade flying game for iPhone and iPad, built in Unity.
+WISP is an original portrait-first arcade flying game for iPhone and iPad, built in Unity 6.
 
-## Open the project
+## Open
 
 1. Clone this repository.
-2. In Unity Hub, choose **Add project from disk** and select the repository folder.
+2. Add the folder in Unity Hub.
 3. Open with Unity 6 (6000.0 or newer).
-4. Open an empty scene and press Play. The runtime bootstrap creates the camera, lighting, player, course and interface.
-
-The project currently builds its game world at runtime, so no imported art packages or paid assets are required.
+4. Open an empty scene and press Play. Runtime bootstrap creates the camera, lighting, character, course and UI.
 
 ## Controls
 
-- Touch and hold (or click and hold) to rise.
-- Release to glide downward.
-- Double-tap for a short upward burst.
-- Clear the toy gates and collect floating stars.
-- Tap the pause control to pause, resume, restart or return home.
+- Touch and hold to rise.
+- Release to descend.
+- Double-tap for an upward burst.
+- Avoid toy gates and collect stars.
+- Pause from the top-right control.
 
-## Implemented
+## Gameplay and progression systems
 
-- Runtime-created Wisp character and toy-world course.
-- Touch/mouse flight controls, flap animation and double-tap burst.
-- Moving gate obstacles with corrected clearance and score-on-pass logic.
-- Increasing course speed and tighter spawn cadence as the run progresses.
-- Star pickups and locally persisted star balance.
-- Best score persistence.
-- Home, gameplay HUD, pause, game-over and collection screens.
-- Collection category views with star-threshold progression previews.
-- Responsive Canvas scaling for portrait phone and tablet layouts.
+- Smooth high-resolution procedural character meshes, custom toy character palette variants and idle / flight animation.
+- Three selectable characters: Wisp, Mint and Pip.
+- Three trail cosmetics: Cloud Puff, Star Dust and Rainbow.
+- Three world palettes: Sunny Meadow, Moon Garden and Candy Clouds.
+- Persistent star currency, cosmetic ownership and selected item state using PlayerPrefs.
+- Cosmetic unlock thresholds: characters 30 / 75 stars, trails 20 / 50 stars, worlds 40 / 100 stars.
+- Functional category and item controls in the Collection screen.
+- Gate clearance scoring, star pickups and progressively faster obstacle pacing.
+- Best score and star balance persistence.
+- Runtime-generated original synthesized sound cues and ambient music loop.
+- Mobile haptic feedback for star collection, collisions and unlocks.
+- Fade transitions between screens, idle character bobbing, wing flap and flight trail.
+- Responsive portrait Canvas scaling.
 
-## Important status
+## Asset and release status
 
-This is an actively developed playable foundation, not yet an App Store-ready release. The character and environment are currently made from runtime primitives. Collection entries currently show progression thresholds; cosmetic unlocks are not yet wired to in-game character, trail or world changes.
+Character geometry is generated from smooth procedural meshes and assembled in Unity at runtime. These are original in-project meshes, not imported sculpted character models or authored texture maps. The toy environment still uses procedural primitives and material palettes. This keeps the project self-contained, but it is not a substitute for a final professionally sculpted and art-directed 3D asset pack.
 
-Unity Editor compilation, iPhone/iPad device testing, final original 3D art, sound, haptics, accessibility review, performance profiling, app icons, privacy disclosures and App Store signing still need to be completed. Do not treat the project as device-tested until those checks have been run.
+Audio is synthesized at runtime from original waveforms. It is functional placeholder-quality audio, not a professionally mixed soundtrack or recorded sound library.
+
+Unity Editor compilation, real iPhone/iPad testing, visual tuning, performance profiling, accessibility review, app icons, privacy disclosures, App Store signing and final art/audio production have not yet been completed. The repository has not been device-tested in this environment.
 
 ## Target
 
