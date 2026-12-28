@@ -44,6 +44,7 @@ namespace WispGame
             var rt = go.GetComponent<RectTransform>();
             rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
             go.GetComponent<Image>().color = color;
+            go.AddComponent<CanvasGroup>();
             return go;
         }
 
@@ -166,11 +167,11 @@ namespace WispGame
 
         public void Show(WispBootstrap.Mode mode)
         {
-            home.SetActive(mode==WispBootstrap.Mode.Home);
-            hud.SetActive(mode==WispBootstrap.Mode.Playing);
-            pause.SetActive(mode==WispBootstrap.Mode.Paused);
-            over.SetActive(mode==WispBootstrap.Mode.GameOver);
-            collection.SetActive(mode==WispBootstrap.Mode.Collection);
+            ShowPanel(home,mode==WispBootstrap.Mode.Home);
+            ShowPanel(hud,mode==WispBootstrap.Mode.Playing);
+            ShowPanel(pause,mode==WispBootstrap.Mode.Paused);
+            ShowPanel(over,mode==WispBootstrap.Mode.GameOver);
+            ShowPanel(collection,mode==WispBootstrap.Mode.Collection);
             if(mode==WispBootstrap.Mode.GameOver)
             {
                 overScore.text=game.Score.ToString();
@@ -178,6 +179,29 @@ namespace WispGame
                 overStars.text="★  "+game.RunStars;
             }
             Refresh();
+        }
+
+        void ShowPanel(GameObject panel,bool visible)
+        {
+            if(!panel) return;
+            var group=panel.GetComponent<CanvasGroup>();
+            if(!visible) { panel.SetActive(false); group.alpha=0; return; }
+            panel.SetActive(true);
+            StopCoroutine("FadePanel");
+            StartCoroutine(FadePanel(group));
+        }
+
+        System.Collections.IEnumerator FadePanel(CanvasGroup group)
+        {
+            group.alpha=0;
+            float t=0;
+            while(t<.22f)
+            {
+                t+=Time.unscaledDeltaTime;
+                group.alpha=Mathf.Clamp01(t/.22f);
+                yield return null;
+            }
+            group.alpha=1;
         }
 
         public void Refresh()
