@@ -1,0 +1,226 @@
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+using System.Collections.Generic;
+
+namespace WispGame
+{
+    public sealed class WispBootstrap : MonoBehaviour
+    {
+        public enum Mode { Home, Playing, Paused, GameOver, Collection }
+        public static WispBootstrap Instance { get; private set; }
+        public Mode State { get; private set; }
+
+        const string BestKey = "WISP_BEST_SCORE";
+        const string StarsKey = "WISP_TOTAL_STARS";
+        public int Score { get; private set; }
+        public int RunStars { get; private set; }
+        public int Best => PlayerPrefs.GetInt(BestKey, 0);
+        public int TotalStars => PlayerPrefs.GetInt(StarsKey, 0);
+
+        Camera cam;
+        WispFlight player;
+        WispCourse course;
+        WispInterface ui;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void CreateGame()
+        {
+            if (FindObjectOfType<WispBootstrap>() != null) return;
+            new GameObject("WISP Game").AddComponent<WispBootstrap>();
+        }
+
+        void Awake()
+        {
+            if (Instance != null && Instance != this) { Destroy(gameObject); return; }
+            Instance = this;
+            Application.targetFrameRate = 60;
+            Screen.orientation = ScreenOrientation.Portrait;
+            Screen.sleepTimeout = SleepTimeout.NeverSleep;
+            BuildCamera();
+            BuildLighting();
+            player = WispFlight.Create();
+            course = new GameObject("Toy Universe Course").AddComponent<WispCourse>();
+            course.Initialize(player.transform);
+            course.HitPlayer += EndRun;
+            course.CollectedStar += CollectStar;
+            course.PassedGate += PassGate;
+            ui = new GameObject("WISP Interface").AddComponent<WispInterface>();
+            ui.Initialize(this);
+            SetMode(Mode.Home);
+        }
+
+        void BuildCamera()
+        {
+            var go = new GameObject("Main Camera");
+            go.tag = "MainCamera";
+            cam = go.AddComponent<Camera>();
+            cam.orthographic = true;
+            cam.orthographicSize = 7.5f;
+            cam.transform.position = new Vector3(0, 0, -20);
+            cam.backgroundColor = new Color(.40f, .73f, .98f);
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            go.AddComponent<AudioListener>();
+        }
+
+        void BuildLighting()
+        {
+            var light = new GameObject("Soft Toy Lighting").AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.intensity = 1.15f;
+            light.transform.rotation = Quaternion.Euler(35, -25, 0);
+        }
+
+        public void SetMode(Mode mode)
+        {
+            State = mode;
+            bool active = mode == Mode.Playing;
+            player.SetActiveFlight(active);
+            course.SetRunning(active);
+            ui.Show(mode);
+        }
+
+        public void StartRun()
+        {
+            Score = 0;
+            RunStars = 0;
+            player.ResetFlight(new Vector3(-3.0f, .2f, 0));
+            course.ResetCourse();
+            SetMode(Mode.Playing);
+        }
+
+        void PassGate() { if (State == Mode.Playing) { Score++; ui.Refresh(); } }
+        void CollectStar()
+        {
+            if (State != Mode.Playing) return;
+            RunStars++;
+            PlayerPrefs.SetInt(StarsKey, TotalStars + 1);
+            PlayerPrefs.Save();
+            ui.Refresh();
+        }
+
+        void EndRun()
+        {
+            if (State != Mode.Playing) return;
+            PlayerPrefs.SetInt(BestKey, Mathf.Max(Best, Score));
+            PlayerPrefs.Save();
+            SetMode(Mode.GameOver);
+        }
+
+        public void Pause() { if (State == Mode.Playing) SetMode(Mode.Paused); }
+        public void Resume() { if (State == Mode.Paused) SetMode(Mode.Playing); }
+        public void Home() { SetMode(Mode.Home); }
+        public void OpenCollection() { SetMode(Mode.Collection); }
+        public void Retry() { StartRun(); }
+    }
+
+    public sealed class WispFlight : MonoBehaviour
+    {
+        Rigidbody body;
+        Transform art;
+        bool activeFlight, holding;
+        float lastTap = -10, wingClock;
+        const float RiseSpeed = 5.4f, FallSpeed = -4.2f, Burst = 2.1f;
+
+        public static WispFlight Create()
+        {
+            var go = new GameObject("Wisp — Player");
+            go.transform.position = new Vector3(-3, .2f, 0);
+            var rb = go.AddComponent<Rigidbody>();
+            rb.useGravity = false;
+            rb.constraints = RigidbodyConstraints.FreezePositionX | RigidbodyConstraints.FreezePositionZ | RigidbodyConstraints.FreezeRotation;
+            rb.collisionDetectionMode = CollisionDetectionMode.Continuous;
+            rb.mass = .65f;
+            var flight = go.AddComponent<WispFlight>();
+            flight.body = rb;
+            flight.BuildArt();
+            return flight;
+        }
+
+        Material Material(Color c)
+        {
+            var m = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"));
+            m.color = c;
+            return m;
+        }
+
+        void Part(string name, Vector3 pos, Vector3 scale, Color color)
+        {
+            var p = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            p.name = name; p.transform.SetParent(art, false);
+            p.transform.localPosition = pos; p.transform.localScale = scale;
+            Destroy(p.GetComponent<Collider>());
+            p.GetComponent<Renderer>().material = Material(color);
+        }
+
+        void BuildArt()
+        {
+            art = new GameObject("Wisp Character Art").transform;
+            art.SetParent(transform, false);
+            Color blue = new Color(.17f,.43f,.96f), cream = new Color(1f,.96f,.87f);
+            Part("Body", Vector3.zero, new Vector3(.88f,1.02f,.65f), blue);
+            Part("Face", new Vector3(0,.34f,-.22f), new Vector3(.78f,.72f,.62f), blue);
+            Part("Belly", new Vector3(0,-.22f,-.36f), new Vector3(.62f,.58f,.22f), cream);
+            Part("Beak", new Vector3(0,.16f,-.59f), new Vector3(.30f,.17f,.18f), new Color(1f,.57f,.12f));
+            Part("Eye Left", new Vector3(-.20f,.40f,-.54f), new Vector3(.17f,.22f,.09f), Color.white);
+            Part("Eye Right", new Vector3(.20f,.40f,-.54f), new Vector3(.17f,.22f,.09f), Color.white);
+            Part("Pupil Left", new Vector3(-.17f,.39f,-.62f), new Vector3(.075f,.12f,.05f), new Color(.08f,.12f,.2f));
+            Part("Pupil Right", new Vector3(.23f,.39f,-.62f), new Vector3(.075f,.12f,.05f), new Color(.08f,.12f,.2f));
+            Part("Wing Left", new Vector3(-.49f,-.02f,-.02f), new Vector3(.42f,.20f,.30f), new Color(.10f,.32f,.82f));
+            Part("Wing Right", new Vector3(.49f,-.02f,-.02f), new Vector3(.42f,.20f,.30f), new Color(.10f,.32f,.82f));
+            Part("Foot Left", new Vector3(-.20f,-.68f,-.05f), new Vector3(.16f,.09f,.16f), new Color(1f,.48f,.10f));
+            Part("Foot Right", new Vector3(.20f,-.68f,-.05f), new Vector3(.16f,.09f,.16f), new Color(1f,.48f,.10f));
+        }
+
+        public void SetActiveFlight(bool value)
+        {
+            activeFlight = value; holding = false;
+            if (body && !value) body.velocity = Vector3.zero;
+        }
+
+        public void ResetFlight(Vector3 p)
+        {
+            transform.position = p;
+            if (body) body.velocity = Vector3.zero;
+            holding = false;
+        }
+
+        void Update()
+        {
+            if (!activeFlight) return;
+            bool began = Input.GetMouseButtonDown(0);
+            bool held = Input.GetMouseButton(0);
+            if (Input.touchCount > 0)
+            {
+                var t = Input.GetTouch(0);
+                began = began || t.phase == TouchPhase.Began;
+                held = t.phase == TouchPhase.Began || t.phase == TouchPhase.Moved || t.phase == TouchPhase.Stationary;
+            }
+            if (began)
+            {
+                if (Time.unscaledTime - lastTap < .28f) body.AddForce(Vector3.up * Burst, ForceMode.VelocityChange);
+                lastTap = Time.unscaledTime;
+            }
+            holding = held;
+            wingClock += Time.deltaTime * (holding ? 20 : 11);
+            var wing = art.Find("Wing Left");
+            if (wing) wing.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(wingClock) * (holding ? 35 : 16));
+            art.localRotation = Quaternion.Lerp(art.localRotation, Quaternion.Euler(0,0,-Mathf.Clamp(body.velocity.y * 5,-25,25)), Time.deltaTime * 8);
+        }
+
+        void FixedUpdate()
+        {
+            if (!activeFlight) return;
+            var v = body.velocity;
+            v.y = Mathf.Lerp(v.y, holding ? RiseSpeed : FallSpeed, Time.fixedDeltaTime * 9f);
+            body.velocity = v;
+            if (transform.position.y < -5.2f || transform.position.y > 6.3f) WispBootstrap.Instance.SendMessage("PlayerOutOfBounds");
+        }
+
+        void OnCollisionEnter(Collision c) { WispBootstrap.Instance.SendMessage("PlayerHit"); }
+        void OnTriggerEnter(Collider c)
+        {
+            if (c.CompareTag("WispStar")) { WispBootstrap.Instance.SendMessage("CollectStar"); Destroy(c.gameObject); }
+        }
+    }
+}
