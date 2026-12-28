@@ -148,7 +148,6 @@ namespace WispGame
 
             var star = Make("Wisp Star", PrimitiveType.Sphere, new Vector3(11,center,.8f),
                 new Vector3(.42f,.42f,.42f), gold);
-            star.tag = "WispStar";
             star.GetComponent<Collider>().isTrigger = true;
             moving.Add(star);
 
