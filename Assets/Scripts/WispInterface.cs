@@ -118,6 +118,9 @@ namespace WispGame
             ButtonAt(collection.transform,"TRAILS",new Color(.73f,.81f,1f),new Vector2(.35f,.48f),new Vector2(.65f,.55f),()=>CollectionTab("TRAILS"),22);
             ButtonAt(collection.transform,"WORLDS",new Color(.73f,.81f,1f),new Vector2(.66f,.48f),new Vector2(.96f,.55f),()=>CollectionTab("WORLDS"),22);
             collectionDetails=TextAt(collection.transform,"WISP  •  READY\nYour first little companion.\nOwned",25,cream,new Vector2(.08f,.25f),new Vector2(.92f,.43f),FontStyle.Normal);
+            ButtonAt(collection.transform,"ITEM 1",yellow,new Vector2(.08f,.15f),new Vector2(.34f,.23f),()=>CollectionItem(0),20);
+            ButtonAt(collection.transform,"ITEM 2",new Color(.91f,.88f,.98f),new Vector2(.36f,.15f),new Vector2(.62f,.23f),()=>CollectionItem(1),20);
+            ButtonAt(collection.transform,"ITEM 3",new Color(.73f,.81f,1f),new Vector2(.64f,.15f),new Vector2(.92f,.23f),()=>CollectionItem(2),20);
             CollectionTab("CHARACTERS");
         }
 
@@ -128,6 +131,21 @@ namespace WispGame
             go.GetComponent<Image>().color=cream;
         }
 
+        void CollectionItem(int index)
+        {
+            if (WispProgression.Owned(activeCollectionTab,index))
+            {
+                game.SelectCosmetic(activeCollectionTab,index);
+                collectionDetails.text = WispProgression.ItemName(activeCollectionTab,index) + " selected!";
+            }
+            else if (game.UnlockCosmetic(activeCollectionTab,index))
+            {
+                game.SelectCosmetic(activeCollectionTab,index);
+                collectionDetails.text = WispProgression.ItemName(activeCollectionTab,index) + " unlocked and selected!";
+            }
+            else collectionDetails.text = "Collect more stars to unlock " + WispProgression.ItemName(activeCollectionTab,index) + ".";
+            Refresh();
+        }
         void CollectionTab(string tab)
         {
             activeCollectionTab = tab;
