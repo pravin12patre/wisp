@@ -71,6 +71,14 @@ namespace WispGame
             }
         }
 
+        public void ApplyWorld(int index,Camera camera)
+        {
+            Color sky=index==1?new Color(.10f,.14f,.34f):index==2?new Color(.98f,.68f,.76f):new Color(.40f,.73f,.98f);
+            if(camera) camera.backgroundColor=sky;
+            if(index==1) { grass.color=new Color(.25f,.48f,.55f); soil.color=new Color(.30f,.34f,.55f); cloud.color=new Color(.68f,.75f,1f); coral.color=new Color(.52f,.48f,.88f); }
+            else if(index==2) { grass.color=new Color(.92f,.48f,.68f); soil.color=new Color(.68f,.38f,.60f); cloud.color=new Color(1f,.85f,.91f); coral.color=new Color(1f,.54f,.48f); }
+            else { grass.color=new Color(.42f,.79f,.32f); soil.color=new Color(.70f,.47f,.34f); cloud.color=new Color(1f,.97f,.91f); coral.color=new Color(1f,.43f,.38f); }
+        }
         public void SetRunning(bool value) { running = value; }
 
         public void ResetCourse()
