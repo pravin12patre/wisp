@@ -182,6 +182,8 @@ namespace WispGame
             transform.position = p;
             if (body) body.velocity = Vector3.zero;
             holding = false;
+            burstRemaining = 0;
+            lastTap = -10;
         }
 
         void Update()
@@ -203,7 +205,10 @@ namespace WispGame
             holding = held;
             wingClock += Time.deltaTime * (holding ? 20 : 11);
             var wing = art.Find("Wing Left");
-            if (wing) wing.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(wingClock) * (holding ? 35 : 16));
+            var otherWing = art.Find("Wing Right");
+            float flap = Mathf.Sin(wingClock) * (holding ? 35 : 16);
+            if (wing) wing.localRotation = Quaternion.Euler(0, 0, flap);
+            if (otherWing) otherWing.localRotation = Quaternion.Euler(0, 0, -flap);
             art.localRotation = Quaternion.Lerp(art.localRotation, Quaternion.Euler(0,0,-Mathf.Clamp(body.velocity.y * 5,-25,25)), Time.deltaTime * 8);
         }
 
@@ -211,7 +216,12 @@ namespace WispGame
         {
             if (!activeFlight) return;
             var v = body.velocity;
-            v.y = Mathf.Lerp(v.y, holding ? RiseSpeed : FallSpeed, Time.fixedDeltaTime * 9f);
+            if (burstRemaining > 0)
+            {
+                burstRemaining -= Time.fixedDeltaTime;
+                v.y = Mathf.Max(v.y, RiseSpeed + Burst);
+            }
+            else v.y = Mathf.Lerp(v.y, holding ? RiseSpeed : FallSpeed, Time.fixedDeltaTime * 9f);
             body.velocity = v;
             if (transform.position.y < -5.2f || transform.position.y > 6.3f) WispBootstrap.Instance.SendMessage("PlayerOutOfBounds");
         }
