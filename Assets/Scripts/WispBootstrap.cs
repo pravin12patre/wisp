@@ -219,7 +219,7 @@ namespace WispGame
         void OnCollisionEnter(Collision c) { WispBootstrap.Instance.SendMessage("PlayerHit"); }
         void OnTriggerEnter(Collider c)
         {
-            if (c.CompareTag("WispStar")) { WispBootstrap.Instance.SendMessage("CollectStar"); Destroy(c.gameObject); }
+            if (c.gameObject.name == "Wisp Star") { WispBootstrap.Instance.CollectStar(); Destroy(c.gameObject); }
         }
     }
 }
