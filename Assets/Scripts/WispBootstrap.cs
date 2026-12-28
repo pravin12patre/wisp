@@ -90,14 +90,7 @@ namespace WispGame
         }
 
         void PassGate() { if (State == Mode.Playing) { Score++; ui.Refresh(); } }
-        void CollectStar()
-        {
-            if (State != Mode.Playing) return;
-            RunStars++;
-            PlayerPrefs.SetInt(StarsKey, TotalStars + 1);
-            PlayerPrefs.Save();
-            ui.Refresh();
-        }
+        void CollectStar() { CollectStarInternal(); }
 
         void EndRun()
         {
@@ -112,6 +105,10 @@ namespace WispGame
         public void Home() { SetMode(Mode.Home); }
         public void OpenCollection() { SetMode(Mode.Collection); }
         public void Retry() { StartRun(); }
+        public void PlayerHit() { course.PlayerHit(); }
+        public void PlayerOutOfBounds() { course.PlayerOutOfBounds(); }
+        public void CollectStar() { CollectStarInternal(); }
+        void CollectStarInternal() { if (State == Mode.Playing) { RunStars++; PlayerPrefs.SetInt(StarsKey, TotalStars + 1); PlayerPrefs.Save(); ui.Refresh(); } }
     }
 
     public sealed class WispFlight : MonoBehaviour
@@ -127,6 +124,8 @@ namespace WispGame
             var go = new GameObject("Wisp — Player");
             go.transform.position = new Vector3(-3, .2f, 0);
             var rb = go.AddComponent<Rigidbody>();
+            var hitbox = go.AddComponent<CapsuleCollider>();
+            hitbox.direction = 1; hitbox.radius = .43f; hitbox.height = 1.05f;
             rb.useGravity = false;
             rb.constraints = RigidbodyConstraints.FreezePositionX | RigidbodyConstraints.FreezePositionZ | RigidbodyConstraints.FreezeRotation;
             rb.collisionDetectionMode = CollisionDetectionMode.Continuous;
