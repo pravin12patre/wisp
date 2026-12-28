@@ -17,7 +17,7 @@ namespace WispGame
         public void Initialize(WispBootstrap owner)
         {
             game = owner;
-            font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (FindObjectOfType<EventSystem>() == null)
                 new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
             var root = new GameObject("WISP Canvas");
