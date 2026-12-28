@@ -116,7 +116,7 @@ namespace WispGame
         Rigidbody body;
         Transform art;
         bool activeFlight, holding;
-        float lastTap = -10, wingClock;
+        float lastTap = -10, wingClock, burstRemaining;
         const float RiseSpeed = 5.4f, FallSpeed = -4.2f, Burst = 2.1f;
 
         public static WispFlight Create()
@@ -197,7 +197,7 @@ namespace WispGame
             }
             if (began)
             {
-                if (Time.unscaledTime - lastTap < .28f) body.AddForce(Vector3.up * Burst, ForceMode.VelocityChange);
+                if (Time.unscaledTime - lastTap < .28f) burstRemaining = .18f;
                 lastTap = Time.unscaledTime;
             }
             holding = held;
