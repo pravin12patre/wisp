@@ -39,6 +39,7 @@ namespace WispGame
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             BuildCamera();
             BuildLighting();
+            new GameObject("WISP Audio and Haptics").AddComponent<WispFeedback>();
             player = WispFlight.Create();
             course = new GameObject("Toy Universe Course").AddComponent<WispCourse>();
             course.Initialize(player.transform);
@@ -89,14 +90,15 @@ namespace WispGame
             SetMode(Mode.Playing);
         }
 
-        void PassGate() { if (State == Mode.Playing) { Score++; ui.Refresh(); } }
-        void OnCourseStarCollected() { CollectStarInternal(); }
+        void PassGate() { if (State == Mode.Playing) { Score++; if (WispFeedback.Instance) WispFeedback.Instance.Gate(); ui.Refresh(); } }
+        void OnCourseStarCollected() { CollectStarInternal(); if (WispFeedback.Instance) WispFeedback.Instance.Star(); }
 
         void EndRun()
         {
             if (State != Mode.Playing) return;
             PlayerPrefs.SetInt(BestKey, Mathf.Max(Best, Score));
             PlayerPrefs.Save();
+            if (WispFeedback.Instance) WispFeedback.Instance.Hit();
             SetMode(Mode.GameOver);
         }
 
@@ -108,6 +110,21 @@ namespace WispGame
         public void PlayerHit() { course.PlayerHit(); }
         public void PlayerOutOfBounds() { course.PlayerOutOfBounds(); }
         public void CollectStar() { CollectStarInternal(); }
+        public bool UnlockCosmetic(string category,int index)
+        {
+            bool wasOwned=WispProgression.Owned(category,index);
+            bool ok=WispProgression.Unlock(category,index,TotalStars);
+            if(ok&&!wasOwned&&WispFeedback.Instance) WispFeedback.Instance.Unlocked();
+            ui.Refresh();
+            return ok;
+        }
+        public bool SelectCosmetic(string category,int index)
+        {
+            bool ok=WispProgression.Select(category,index);
+            if(ok&&category=="CHARACTERS") player.ApplyCharacter(index);
+            ui.Refresh();
+            return ok;
+        }
         void CollectStarInternal() { if (State == Mode.Playing) { RunStars++; PlayerPrefs.SetInt(StarsKey, TotalStars + 1); PlayerPrefs.Save(); ui.Refresh(); } }
     }
 
@@ -156,7 +173,7 @@ namespace WispGame
         {
             art = new GameObject("Wisp Character Art").transform;
             art.SetParent(transform, false);
-            Color blue = new Color(.17f,.43f,.96f), cream = new Color(1f,.96f,.87f);
+            Color blue = CharacterColor(WispProgression.SelectedCharacter), cream = new Color(1f,.96f,.87f);
             Part("Body", Vector3.zero, new Vector3(.88f,1.02f,.65f), blue);
             Part("Face", new Vector3(0,.34f,-.22f), new Vector3(.78f,.72f,.62f), blue);
             Part("Belly", new Vector3(0,-.22f,-.36f), new Vector3(.62f,.58f,.22f), cream);
@@ -171,6 +188,20 @@ namespace WispGame
             Part("Foot Right", new Vector3(.20f,-.68f,-.05f), new Vector3(.16f,.09f,.16f), new Color(1f,.48f,.10f));
         }
 
+        Color CharacterColor(int index)
+        {
+            if(index==1) return new Color(.20f,.72f,.62f);
+            if(index==2) return new Color(.48f,.36f,.78f);
+            return new Color(.17f,.43f,.96f);
+        }
+        public void ApplyCharacter(int index)
+        {
+            Color tint=CharacterColor(index);
+            foreach(var r in art.GetComponentsInChildren<Renderer>())
+                if(r.gameObject.name=="Body"||r.gameObject.name=="Face") r.material.color=tint;
+            foreach(var r in art.GetComponentsInChildren<Renderer>())
+                if(r.gameObject.name=="Wing Left"||r.gameObject.name=="Wing Right") r.material.color=Color.Lerp(tint,Color.black,.18f);
+        }
         public void SetActiveFlight(bool value)
         {
             activeFlight = value; holding = false;
