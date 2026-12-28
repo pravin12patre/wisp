@@ -243,7 +243,12 @@ namespace WispGame
 
         void Update()
         {
-            if (!activeFlight) return;
+            if (!activeFlight)
+            {
+                if(art) { art.localPosition=Vector3.up*Mathf.Sin(Time.unscaledTime*2.1f)*.075f; art.localRotation=Quaternion.Euler(0,0,Mathf.Sin(Time.unscaledTime*1.4f)*3f); }
+                return;
+            }
+            art.localPosition=Vector3.zero;
             bool began = Input.GetMouseButtonDown(0);
             bool held = Input.GetMouseButton(0);
             if (Input.touchCount > 0)
@@ -254,6 +259,7 @@ namespace WispGame
             }
             if (began)
             {
+                if (WispFeedback.Instance) WispFeedback.Instance.Flap();
                 if (Time.unscaledTime - lastTap < .28f) burstRemaining = .18f;
                 lastTap = Time.unscaledTime;
             }
