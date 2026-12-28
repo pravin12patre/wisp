@@ -43,6 +43,7 @@ namespace WispGame
             player = WispFlight.Create();
             course = new GameObject("Toy Universe Course").AddComponent<WispCourse>();
             course.Initialize(player.transform);
+            course.ApplyWorld(WispProgression.SelectedWorld,cam);
             course.HitPlayer += EndRun;
             course.CollectedStar += OnCourseStarCollected;
             course.PassedGate += PassGate;
