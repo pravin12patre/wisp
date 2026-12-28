@@ -162,11 +162,14 @@ namespace WispGame
 
         void Part(string name, Vector3 pos, Vector3 scale, Color color)
         {
-            var p = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            p.name = name; p.transform.SetParent(art, false);
+            var p = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+            p.transform.SetParent(art, false);
             p.transform.localPosition = pos; p.transform.localScale = scale;
-            Destroy(p.GetComponent<Collider>());
-            p.GetComponent<Renderer>().material = Material(color);
+            p.GetComponent<MeshFilter>().sharedMesh = WispMeshFactory.SmoothSphere;
+            var renderer = p.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = Material(color);
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            renderer.receiveShadows = true;
         }
 
         void BuildArt()
