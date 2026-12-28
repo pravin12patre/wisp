@@ -1,49 +1,40 @@
-# WISP — Toy Universe
+# WISP — Toy Universe / Design V2
 
-WISP is an original portrait-first arcade flying game for iPhone and iPad, built in Unity 6.
+Original portrait-first arcade flying game for iPhone and iPad, built for Unity 6
+(6000.0.30f1 or newer) with the Built-in Render Pipeline. Design V2 uses the
+approved Toy Universe concept as visual direction, not a screenshot pasted into the game.
 
-## Open
+## Run
+1. Open this repository folder in Unity Hub using Unity 6.
+2. Use a new empty scene (the runtime bootstrap creates the camera, game, lights, audio and UI).
+3. Set Game view to a portrait iPhone or iPad aspect ratio. Press Play.
+4. Hold to rise, release to descend, double-tap for an upward burst; collect stars and clear gates.
+5. Pause from the top right. Collection lets players preview and equip characters, trails and themes.
 
-1. Clone this repository.
-2. Add the folder in Unity Hub.
-3. Open with Unity 6 (6000.0 or newer).
-4. Open an empty scene and press Play. Runtime bootstrap creates the camera, lighting, character, course and UI.
+## Design V2
+- Live 3D bird previews with layered feathers, face mask, beak, glossy eyes, crest and sleepy pose.
+- Original runtime mesh art: beveled stars, tapered floating rock gardens, grass caps, windmills,
+  balloons, cloud clusters, chamfered toy pillars and character display plinths.
+- Custom clay, gradient sky and additive trail shaders in Resources, independent of URP.
+- Warm key lighting and cool rim lighting; sunset results and purple collection background.
+- Rounded gradient surfaces, custom icon glyphs (not emoji), touch-down motion, panel fades,
+  safe-area aware portrait layout, live score, best and reward summary.
+- Three original characters (Wisp, Mint, Pip), three trails, three themes; existing names,
+  ownership keys, selections, progress thresholds and lifetime stars are unchanged.
+- Existing procedural audio and mobile vibration are retained. Settings toggles music for the session.
+- Stars now sit on the player's collision plane, rather than beyond pickup range.
+- Existing motion constants, gate gap, score increment rules and difficulty scaling retained.
 
-## Controls
+## Assets
+All game character, scenery, icon and shader art is original procedural source. Nunito Bold is
+included under the SIL Open Font License; see Assets/Resources/WispRounded-LICENSE.txt.
+No third-party game art, emoji or asset-store packs are required.
 
-- Touch and hold to rise.
-- Release to descend.
-- Double-tap for an upward burst.
-- Avoid toy gates and collect stars.
-- Pause from the top-right control.
-
-## Gameplay and progression systems
-
-- Smooth high-resolution procedural character meshes, custom toy character palette variants and idle / flight animation.
-- Three selectable characters: Wisp, Mint and Pip.
-- Three trail cosmetics: Cloud Puff, Star Dust and Rainbow.
-- Three world palettes: Sunny Meadow, Moon Garden and Candy Clouds.
-- Persistent star currency, cosmetic ownership and selected item state using PlayerPrefs.
-- Cosmetic unlock thresholds: characters 30 / 75 stars, trails 20 / 50 stars, worlds 40 / 100 stars.
-- Functional category and item controls in the Collection screen.
-- Gate clearance scoring, star pickups and progressively faster obstacle pacing.
-- Best score and star balance persistence.
-- Runtime-generated original synthesized sound cues and ambient music loop.
-- Mobile haptic feedback for star collection, collisions and unlocks.
-- Fade transitions between screens, idle character bobbing, wing flap and flight trail.
-- Responsive portrait Canvas scaling.
-
-## Asset and release status
-
-Character geometry is generated from smooth procedural meshes and assembled in Unity at runtime. These are original in-project meshes, not imported sculpted character models or authored texture maps. The toy environment still uses procedural primitives and material palettes. This keeps the project self-contained, but it is not a substitute for a final professionally sculpted and art-directed 3D asset pack.
-
-Audio is synthesized at runtime from original waveforms. It is functional placeholder-quality audio, not a professionally mixed soundtrack or recorded sound library.
-
-Unity Editor compilation, real iPhone/iPad testing, visual tuning, performance profiling, accessibility review, app icons, privacy disclosures, App Store signing and final art/audio production have not yet been completed. The repository has not been device-tested in this environment.
-
-## Target
-
-- Unity 6.0+
-- iOS and iPadOS
-- Portrait orientation
-- 60 FPS target
+## Verification / release boundary
+The source has been reviewed and statically checked, but Unity Editor is not installed in the
+development environment. This branch is not yet visually or device validated. Do not treat it as
+App Store-ready. See [Design V2 acceptance checklist](Docs/Design-V2-Validation.md).
+The approved reference has four character thumbnails while the existing progression has three;
+this revision deliberately preserves the three existing characters instead of inventing new unlocks.
+Blender is optional for this procedural version, but recommended for a production sculpt,
+rig, UVs, authored materials, higher-detail environments, and final matching to the concept.

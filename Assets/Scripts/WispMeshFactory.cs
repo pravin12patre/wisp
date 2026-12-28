@@ -8,7 +8,7 @@ namespace WispGame
         static Mesh sphere;
         public static Mesh SmoothSphere
         {
-            get { if (!sphere) sphere=BuildSphere(40,56); return sphere; }
+            get { if (!sphere) sphere=BuildSphere(20,28); return sphere; }
         }
         static Mesh BuildSphere(int rings,int segments)
         {
@@ -33,8 +33,8 @@ namespace WispGame
             for(int y=0;y<rings;y++) for(int x=0;x<segments;x++)
             {
                 int a=y*(segments+1)+x, b=a+segments+1;
-                triangles[ti++]=a; triangles[ti++]=b; triangles[ti++]=a+1;
-                triangles[ti++]=a+1; triangles[ti++]=b; triangles[ti++]=b+1;
+                triangles[ti++]=a; triangles[ti++]=a+1; triangles[ti++]=b;
+                triangles[ti++]=a+1; triangles[ti++]=b+1; triangles[ti++]=b;
             }
             var mesh=new Mesh { name="WISP Smooth Toy Sphere" };
             mesh.vertices=vertices; mesh.normals=normals; mesh.uv=uv; mesh.triangles=triangles;

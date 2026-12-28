@@ -15,6 +15,7 @@ namespace WispGame
         const string StarsKey = "WISP_TOTAL_STARS";
         public int Score { get; private set; }
         public int RunStars { get; private set; }
+        public bool NewBest { get; private set; }
         public int Best => PlayerPrefs.GetInt(BestKey, 0);
         public int TotalStars => PlayerPrefs.GetInt(StarsKey, 0);
 
@@ -58,18 +59,34 @@ namespace WispGame
             go.tag = "MainCamera";
             cam = go.AddComponent<Camera>();
             cam.orthographic = true;
-            cam.orthographicSize = 7.5f;
+            cam.orthographicSize = Mathf.Max(7.5f, 3.9f / Mathf.Max(.1f, cam.aspect));
             cam.transform.position = new Vector3(0, 0, -20);
             cam.backgroundColor = new Color(.40f, .73f, .98f);
             cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.cullingMask &= ~(1 << 30);
             go.AddComponent<AudioListener>();
         }
+
+        void Update()
+        {
+            if(cam) cam.orthographicSize=Mathf.Max(7.5f,3.9f/Mathf.Max(.1f,cam.aspect));
+            if(State==Mode.Playing && Input.GetKeyDown(KeyCode.Escape)) Pause();
+        }
+
+        void OnApplicationPause(bool paused) { if(paused && State==Mode.Playing) Pause(); }
 
         void BuildLighting()
         {
             var light = new GameObject("Soft Toy Lighting").AddComponent<Light>();
             light.type = LightType.Directional;
-            light.intensity = 1.15f;
+            light.intensity = 1.45f;
+            light.color = new Color(1f,.90f,.78f);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(.66f,.76f,.96f);
+            RenderSettings.ambientEquatorColor = new Color(.55f,.52f,.70f);
+            RenderSettings.ambientGroundColor = new Color(.37f,.34f,.48f);
+            var fill = new GameObject("Cool rim light").AddComponent<Light>();
+            fill.type=LightType.Directional; fill.intensity=.48f; fill.color=new Color(.66f,.80f,1f); fill.transform.rotation=Quaternion.Euler(15,145,0);
             light.transform.rotation = Quaternion.Euler(35, -25, 0);
         }
 
@@ -79,11 +96,14 @@ namespace WispGame
             bool active = mode == Mode.Playing;
             player.SetActiveFlight(active);
             course.SetRunning(active);
+            player.gameObject.SetActive(mode == Mode.Playing || mode == Mode.Paused);
+            course.SetPresentation(mode);
             ui.Show(mode);
         }
 
         public void StartRun()
         {
+            NewBest = false;
             Score = 0;
             RunStars = 0;
             player.ResetFlight(new Vector3(-3.0f, .2f, 0));
@@ -91,12 +111,13 @@ namespace WispGame
             SetMode(Mode.Playing);
         }
 
-        void PassGate() { if (State == Mode.Playing) { Score++; if (WispFeedback.Instance) WispFeedback.Instance.Gate(); ui.Refresh(); } }
+        void PassGate() { if (State == Mode.Playing) { Score++; WispSparkle.Burst(player.transform.position+Vector3.right*.45f,Color.white,4); if (WispFeedback.Instance) WispFeedback.Instance.Gate(); ui.Refresh(); } }
         void OnCourseStarCollected() { CollectStarInternal(); if (WispFeedback.Instance) WispFeedback.Instance.Star(); }
 
         void EndRun()
         {
             if (State != Mode.Playing) return;
+            NewBest = Score > Best;
             PlayerPrefs.SetInt(BestKey, Mathf.Max(Best, Score));
             PlayerPrefs.Save();
             if (WispFeedback.Instance) WispFeedback.Instance.Hit();
@@ -128,7 +149,7 @@ namespace WispGame
             ui.Refresh();
             return ok;
         }
-        void CollectStarInternal() { if (State == Mode.Playing) { RunStars++; PlayerPrefs.SetInt(StarsKey, TotalStars + 1); PlayerPrefs.Save(); ui.Refresh(); } }
+        void CollectStarInternal() { if (State == Mode.Playing) { RunStars++; WispSparkle.Burst(player.transform.position+Vector3.right*.3f,WispToyArt.Gold,8); PlayerPrefs.SetInt(StarsKey, TotalStars + 1); PlayerPrefs.Save(); ui.Refresh(); } }
     }
 
     public sealed class WispFlight : MonoBehaviour
@@ -157,65 +178,26 @@ namespace WispGame
             return flight;
         }
 
-        Material Material(Color c)
-        {
-            var m = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"));
-            m.color = c;
-            return m;
-        }
-
-        void Part(string name, Vector3 pos, Vector3 scale, Color color)
-        {
-            var p = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
-            p.transform.SetParent(art, false);
-            p.transform.localPosition = pos; p.transform.localScale = scale;
-            p.GetComponent<MeshFilter>().sharedMesh = WispMeshFactory.SmoothSphere;
-            var renderer = p.GetComponent<MeshRenderer>();
-            renderer.sharedMaterial = Material(color);
-            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
-            renderer.receiveShadows = true;
-        }
-
         void BuildArt()
         {
             art = new GameObject("Wisp Character Art").transform;
-            art.SetParent(transform, false);
-            Color blue = CharacterColor(WispProgression.SelectedCharacter), cream = new Color(1f,.96f,.87f);
-            Part("Body", Vector3.zero, new Vector3(.88f,1.02f,.65f), blue);
-            Part("Face", new Vector3(0,.34f,-.22f), new Vector3(.78f,.72f,.62f), blue);
-            Part("Belly", new Vector3(0,-.22f,-.36f), new Vector3(.62f,.58f,.22f), cream);
-            Part("Beak", new Vector3(0,.16f,-.59f), new Vector3(.30f,.17f,.18f), new Color(1f,.57f,.12f));
-            Part("Eye Left", new Vector3(-.20f,.40f,-.54f), new Vector3(.17f,.22f,.09f), Color.white);
-            Part("Eye Right", new Vector3(.20f,.40f,-.54f), new Vector3(.17f,.22f,.09f), Color.white);
-            Part("Pupil Left", new Vector3(-.17f,.39f,-.62f), new Vector3(.075f,.12f,.05f), new Color(.08f,.12f,.2f));
-            Part("Pupil Right", new Vector3(.23f,.39f,-.62f), new Vector3(.075f,.12f,.05f), new Color(.08f,.12f,.2f));
-            Part("Wing Left", new Vector3(-.49f,-.02f,-.02f), new Vector3(.42f,.20f,.30f), new Color(.10f,.32f,.82f));
-            Part("Wing Right", new Vector3(.49f,-.02f,-.02f), new Vector3(.42f,.20f,.30f), new Color(.10f,.32f,.82f));
-            Part("Foot Left", new Vector3(-.20f,-.68f,-.05f), new Vector3(.16f,.09f,.16f), new Color(1f,.48f,.10f));
-            Part("Foot Right", new Vector3(.20f,-.68f,-.05f), new Vector3(.16f,.09f,.16f), new Color(1f,.48f,.10f));
+            art.SetParent(transform,false);
+            ApplyCharacter(WispProgression.SelectedCharacter);
             var trailObject=new GameObject("Wisp Flight Trail");
             trailObject.transform.SetParent(transform,false);
             flightTrail=trailObject.AddComponent<TrailRenderer>();
-            flightTrail.time=.45f; flightTrail.startWidth=.28f; flightTrail.endWidth=.015f;
+            flightTrail.time=.45f; flightTrail.startWidth=.20f; flightTrail.endWidth=.015f;
             flightTrail.numCapVertices=5; flightTrail.numCornerVertices=4;
-            flightTrail.material=new Material(Shader.Find("Sprites/Default"));
+            flightTrail.material=new Material(Resources.Load<Shader>("WispTrail") ?? Shader.Find("Sprites/Default"));
             flightTrail.emitting=false;
             ApplyTrail(WispProgression.SelectedTrail);
         }
-
-        Color CharacterColor(int index)
-        {
-            if(index==1) return new Color(.20f,.72f,.62f);
-            if(index==2) return new Color(.48f,.36f,.78f);
-            return new Color(.17f,.43f,.96f);
-        }
+        Transform bird;
         public void ApplyCharacter(int index)
         {
-            Color tint=CharacterColor(index);
-            foreach(var r in art.GetComponentsInChildren<Renderer>())
-                if(r.gameObject.name=="Body"||r.gameObject.name=="Face") r.material.color=tint;
-            foreach(var r in art.GetComponentsInChildren<Renderer>())
-                if(r.gameObject.name=="Wing Left"||r.gameObject.name=="Wing Right") r.material.color=Color.Lerp(tint,Color.black,.18f);
+            if(bird) { bird.gameObject.SetActive(false); Destroy(bird.gameObject); }
+            bird=WispToyArt.Bird(art,index);
+            bird.localScale=Vector3.one*.79f;
         }
         public void ApplyTrail(int index)
         {
@@ -229,14 +211,15 @@ namespace WispGame
         {
             activeFlight = value; holding = false;
             if(flightTrail) flightTrail.emitting=value;
-            if (body && !value) body.velocity = Vector3.zero;
+            if (body && !value) body.linearVelocity = Vector3.zero;
         }
 
         public void ResetFlight(Vector3 p)
         {
             transform.position = p;
-            if (body) body.velocity = Vector3.zero;
+            if (body) body.linearVelocity = Vector3.zero;
             holding = false;
+            if(flightTrail) flightTrail.Clear();
             burstRemaining = 0;
             lastTap = -10;
         }
@@ -245,11 +228,12 @@ namespace WispGame
         {
             if (!activeFlight)
             {
-                if(art) { art.localPosition=Vector3.up*Mathf.Sin(Time.unscaledTime*2.1f)*.075f; art.localRotation=Quaternion.Euler(0,0,Mathf.Sin(Time.unscaledTime*1.4f)*3f); }
+                if(art) art.localPosition=Vector3.zero;
                 return;
             }
             art.localPosition=Vector3.zero;
             bool began = Input.GetMouseButtonDown(0);
+            bool pointerOnUI = EventSystem.current != null && (Input.touchCount > 0 ? EventSystem.current.IsPointerOverGameObject(Input.GetTouch(0).fingerId) : EventSystem.current.IsPointerOverGameObject());
             bool held = Input.GetMouseButton(0);
             if (Input.touchCount > 0)
             {
@@ -257,6 +241,7 @@ namespace WispGame
                 began = began || t.phase == TouchPhase.Began;
                 held = t.phase == TouchPhase.Began || t.phase == TouchPhase.Moved || t.phase == TouchPhase.Stationary;
             }
+            if(pointerOnUI) { began=false; held=false; }
             if (began)
             {
                 if (WispFeedback.Instance) WispFeedback.Instance.Flap();
@@ -265,25 +250,25 @@ namespace WispGame
             }
             holding = held;
             wingClock += Time.deltaTime * (holding ? 20 : 11);
-            var wing = art.Find("Wing Left");
-            var otherWing = art.Find("Wing Right");
+            var wing = bird ? bird.Find("Wing Left") : null;
+            var otherWing = bird ? bird.Find("Wing Right") : null;
             float flap = Mathf.Sin(wingClock) * (holding ? 35 : 16);
             if (wing) wing.localRotation = Quaternion.Euler(0, 0, flap);
             if (otherWing) otherWing.localRotation = Quaternion.Euler(0, 0, -flap);
-            art.localRotation = Quaternion.Lerp(art.localRotation, Quaternion.Euler(0,0,-Mathf.Clamp(body.velocity.y * 5,-25,25)), Time.deltaTime * 8);
+            art.localRotation = Quaternion.Lerp(art.localRotation, Quaternion.Euler(0,0,-Mathf.Clamp(body.linearVelocity.y * 5,-25,25)), Time.deltaTime * 8);
         }
 
         void FixedUpdate()
         {
             if (!activeFlight) return;
-            var v = body.velocity;
+            var v = body.linearVelocity;
             if (burstRemaining > 0)
             {
                 burstRemaining -= Time.fixedDeltaTime;
                 v.y = Mathf.Max(v.y, RiseSpeed + Burst);
             }
             else v.y = Mathf.Lerp(v.y, holding ? RiseSpeed : FallSpeed, Time.fixedDeltaTime * 9f);
-            body.velocity = v;
+            body.linearVelocity = v;
             if (transform.position.y < -5.2f || transform.position.y > 6.3f) WispBootstrap.Instance.SendMessage("PlayerOutOfBounds");
         }
 
@@ -294,3 +279,4 @@ namespace WispGame
         }
     }
 }
+
