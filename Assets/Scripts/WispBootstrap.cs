@@ -43,7 +43,7 @@ namespace WispGame
             course = new GameObject("Toy Universe Course").AddComponent<WispCourse>();
             course.Initialize(player.transform);
             course.HitPlayer += EndRun;
-            course.CollectedStar += CollectStar;
+            course.CollectedStar += OnCourseStarCollected;
             course.PassedGate += PassGate;
             ui = new GameObject("WISP Interface").AddComponent<WispInterface>();
             ui.Initialize(this);
@@ -90,7 +90,7 @@ namespace WispGame
         }
 
         void PassGate() { if (State == Mode.Playing) { Score++; ui.Refresh(); } }
-        void CollectStar() { CollectStarInternal(); }
+        void OnCourseStarCollected() { CollectStarInternal(); }
 
         void EndRun()
         {
