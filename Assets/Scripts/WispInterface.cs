@@ -10,7 +10,8 @@ namespace WispGame
         Canvas canvas;
         Font font;
         GameObject home, hud, pause, over, collection;
-        Text hudScore, hudStars, overScore, overBest, overStars, collectionBalance;
+        Text hudScore, hudStars, overScore, overBest, overStars, collectionBalance, collectionDetails, homeBest;
+        string activeCollectionTab = "CHARACTERS";
         Color cream = new Color(1f,.96f,.88f), navy = new Color(.13f,.17f,.39f), yellow = new Color(1f,.72f,.15f), blue = new Color(.19f,.43f,.96f);
 
         public void Initialize(WispBootstrap owner)
@@ -74,7 +75,7 @@ namespace WispGame
             TextAt(home.transform,"🐤",180,Color.white,new Vector2(.25f,.32f),new Vector2(.75f,.60f));
             ButtonAt(home.transform,"PLAY",yellow,new Vector2(.20f,.19f),new Vector2(.80f,.28f),game.StartRun,48);
             ButtonAt(home.transform,"COLLECTION",new Color(.91f,.88f,.98f),new Vector2(.08f,.06f),new Vector2(.43f,.14f),game.OpenCollection,24);
-            TextAt(home.transform,"BEST  "+game.Best,24,Color.white,new Vector2(.45f,.06f),new Vector2(.72f,.14f));
+            homeBest=TextAt(home.transform,"BEST  "+game.Best,24,Color.white,new Vector2(.45f,.06f),new Vector2(.72f,.14f));
         }
 
         void BuildHud()
@@ -116,7 +117,8 @@ namespace WispGame
             ButtonAt(collection.transform,"CHARACTERS",cream,new Vector2(.04f,.48f),new Vector2(.34f,.55f),()=>CollectionTab("CHARACTERS"),20);
             ButtonAt(collection.transform,"TRAILS",new Color(.73f,.81f,1f),new Vector2(.35f,.48f),new Vector2(.65f,.55f),()=>CollectionTab("TRAILS"),22);
             ButtonAt(collection.transform,"WORLDS",new Color(.73f,.81f,1f),new Vector2(.66f,.48f),new Vector2(.96f,.55f),()=>CollectionTab("WORLDS"),22);
-            TextAt(collection.transform,"Collect stars to discover new friends.",25,cream,new Vector2(.08f,.28f),new Vector2(.92f,.39f),FontStyle.Normal);
+            collectionDetails=TextAt(collection.transform,"WISP  •  READY\nYour first little companion.\nOwned",25,cream,new Vector2(.08f,.25f),new Vector2(.92f,.43f),FontStyle.Normal);
+            CollectionTab("CHARACTERS");
         }
 
         void Card(Transform parent)
@@ -126,7 +128,23 @@ namespace WispGame
             go.GetComponent<Image>().color=cream;
         }
 
-        void CollectionTab(string tab) { /* The three collection categories share the approved card layout. */ }
+        void CollectionTab(string tab)
+        {
+            activeCollectionTab = tab;
+            if (!collectionDetails || !game) return;
+            int stars = game.TotalStars;
+            if (tab == "CHARACTERS")
+                collectionDetails.text = "WISP  •  OWNED\nYour first little companion.\n\nMINT  •  " + (stars >= 30 ? "UNLOCKED" : "30 ★ required") +
+                    "\nPIP  •  " + (stars >= 75 ? "UNLOCKED" : "75 ★ required");
+            else if (tab == "TRAILS")
+                collectionDetails.text = "CLOUD PUFF  •  OWNED" +
+                    "\nSTAR DUST  •  " + (stars >= 20 ? "UNLOCKED" : "20 ★ required") +
+                    "\nRAINBOW  •  " + (stars >= 50 ? "UNLOCKED" : "50 ★ required");
+            else
+                collectionDetails.text = "SUNNY MEADOW  •  OWNED\nA soft place to begin.\n\nMOON GARDEN  •  " +
+                    (stars >= 40 ? "UNLOCKED" : "40 ★ required") + "\nCANDY CLOUDS  •  " +
+                    (stars >= 100 ? "UNLOCKED" : "100 ★ required");
+        }
 
         public void Show(WispBootstrap.Mode mode)
         {
@@ -149,6 +167,8 @@ namespace WispGame
             if(hudScore) hudScore.text=game.Score.ToString();
             if(hudStars) hudStars.text="★  "+game.RunStars;
             if(collectionBalance) collectionBalance.text="★  "+game.TotalStars;
+            if(homeBest) homeBest.text="BEST  "+game.Best;
+            if(collectionDetails) CollectionTab(activeCollectionTab);
         }
     }
 }
