@@ -1,26 +1,45 @@
 # WISP — Toy Universe
-A Unity 6 mobile arcade game for iPhone and iPad.
 
-## Project status
-This repository is the canonical WISP project. It starts as a clean Unity project and includes a runtime bootstrap so no prebuilt scene or paid asset package is required.
+WISP is an original, portrait-first arcade flying game for iPhone and iPad, built in Unity.
 
-## Open
+## Open the project
+
 1. Clone this repository.
-2. In Unity Hub, add the cloned folder.
+2. In Unity Hub, choose **Add project from disk** and select the repository folder.
 3. Open with Unity 6 (6000.0 or newer).
-4. Open the project and press Play. The game creates its scene, character, toy environment and UI at runtime.
+4. Open an empty scene and press Play. The runtime bootstrap creates the camera, lighting, player, course and interface.
+
+The project currently builds its game world at runtime, so no imported art packages or paid assets are required.
 
 ## Controls
-- Touch and hold the play area to rise.
-- Release to descend.
-- Double-tap for a light burst.
-- Avoid toy gates and collect stars.
 
-## Screens
-Home, Gameplay, Pause, Game Over and Collection.
+- Touch and hold (or click and hold) to rise.
+- Release to glide downward.
+- Double-tap for a short upward burst.
+- Clear the toy gates and collect floating stars.
+- Tap the pause control to pause, resume, restart or return home.
+
+## Implemented
+
+- Runtime-created Wisp character and toy-world course.
+- Touch/mouse flight controls, flap animation and double-tap burst.
+- Moving gate obstacles with corrected clearance and score-on-pass logic.
+- Increasing course speed and tighter spawn cadence as the run progresses.
+- Star pickups and locally persisted star balance.
+- Best score persistence.
+- Home, gameplay HUD, pause, game-over and collection screens.
+- Collection category views with star-threshold progression previews.
+- Responsive Canvas scaling for portrait phone and tablet layouts.
+
+## Important status
+
+This is an actively developed playable foundation, not yet an App Store-ready release. The character and environment are currently made from runtime primitives. Collection entries currently show progression thresholds; cosmetic unlocks are not yet wired to in-game character, trail or world changes.
+
+Unity Editor compilation, iPhone/iPad device testing, final original 3D art, sound, haptics, accessibility review, performance profiling, app icons, privacy disclosures and App Store signing still need to be completed. Do not treat the project as device-tested until those checks have been run.
 
 ## Target
-iOS and iPadOS, portrait orientation, 60 FPS target. Set your own Bundle Identifier and signing team before device deployment.
 
-## Current scope
-The source includes a playable core loop, responsive Canvas UI, procedural toy-world geometry, score, best score, star currency, retry, pause and local persistence. The procedural models are original in-project primitives, not third-party artwork. High-detail sculpted character assets, final audio, device QA and App Store signing are production tasks that require Unity/device access.
+- Unity 6.0+
+- iOS and iPadOS
+- Portrait orientation
+- 60 FPS target
