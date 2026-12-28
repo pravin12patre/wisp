@@ -122,6 +122,8 @@ namespace WispGame
         {
             bool ok=WispProgression.Select(category,index);
             if(ok&&category=="CHARACTERS") player.ApplyCharacter(index);
+            if(ok&&category=="TRAILS") player.ApplyTrail(index);
+            if(ok&&category=="WORLDS") course.ApplyWorld(index,cam);
             ui.Refresh();
             return ok;
         }
@@ -132,6 +134,7 @@ namespace WispGame
     {
         Rigidbody body;
         Transform art;
+        TrailRenderer flightTrail;
         bool activeFlight, holding;
         float lastTap = -10, wingClock, burstRemaining;
         const float RiseSpeed = 5.4f, FallSpeed = -4.2f, Burst = 2.1f;
@@ -189,6 +192,14 @@ namespace WispGame
             Part("Wing Right", new Vector3(.49f,-.02f,-.02f), new Vector3(.42f,.20f,.30f), new Color(.10f,.32f,.82f));
             Part("Foot Left", new Vector3(-.20f,-.68f,-.05f), new Vector3(.16f,.09f,.16f), new Color(1f,.48f,.10f));
             Part("Foot Right", new Vector3(.20f,-.68f,-.05f), new Vector3(.16f,.09f,.16f), new Color(1f,.48f,.10f));
+            var trailObject=new GameObject("Wisp Flight Trail");
+            trailObject.transform.SetParent(transform,false);
+            flightTrail=trailObject.AddComponent<TrailRenderer>();
+            flightTrail.time=.45f; flightTrail.startWidth=.28f; flightTrail.endWidth=.015f;
+            flightTrail.numCapVertices=5; flightTrail.numCornerVertices=4;
+            flightTrail.material=new Material(Shader.Find("Sprites/Default"));
+            flightTrail.emitting=false;
+            ApplyTrail(WispProgression.SelectedTrail);
         }
 
         Color CharacterColor(int index)
@@ -205,9 +216,18 @@ namespace WispGame
             foreach(var r in art.GetComponentsInChildren<Renderer>())
                 if(r.gameObject.name=="Wing Left"||r.gameObject.name=="Wing Right") r.material.color=Color.Lerp(tint,Color.black,.18f);
         }
+        public void ApplyTrail(int index)
+        {
+            if(!flightTrail) return;
+            Color tint=index==1?new Color(1f,.88f,.24f):index==2?new Color(1f,.35f,.68f):new Color(.82f,.95f,1f);
+            var gradient=new Gradient();
+            gradient.SetKeys(new[]{new GradientColorKey(tint,0),new GradientColorKey(Color.white,1)},new[]{new GradientAlphaKey(.72f,0),new GradientAlphaKey(0,1)});
+            flightTrail.colorGradient=gradient;
+        }
         public void SetActiveFlight(bool value)
         {
             activeFlight = value; holding = false;
+            if(flightTrail) flightTrail.emitting=value;
             if (body && !value) body.velocity = Vector3.zero;
         }
 
