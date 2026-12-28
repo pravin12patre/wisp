@@ -110,7 +110,7 @@ namespace WispGame
         public void Retry() { StartRun(); }
         public void PlayerHit() { course.PlayerHit(); }
         public void PlayerOutOfBounds() { course.PlayerOutOfBounds(); }
-        public void CollectStar() { CollectStarInternal(); }
+        public void CollectStar() { CollectStarInternal(); if (WispFeedback.Instance) WispFeedback.Instance.Star(); }
         public bool UnlockCosmetic(string category,int index)
         {
             bool wasOwned=WispProgression.Owned(category,index);
