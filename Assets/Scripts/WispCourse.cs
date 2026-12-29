@@ -10,7 +10,9 @@ namespace WispGame
         readonly List<GameObject> moving = new List<GameObject>();
         readonly List<Transform> scenery = new List<Transform>();
         Transform player;
-        Material grass, coral, soil, gold, cloud, mint;
+        Material grass, coral, soil, gold, cloud, mint, skyMaterial;
+        GameObject sky;
+        int selectedWorld;
         float timer, interval = 1.55f;
         bool running;
         int gatesPassed;
@@ -20,7 +22,7 @@ namespace WispGame
 
         Material Mat(Color c)
         {
-            var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            var shader = Resources.Load<Shader>("WispClay") ?? Shader.Find("Standard");
             var m = new Material(shader);
             m.color = c;
             return m;
@@ -38,41 +40,57 @@ namespace WispGame
             BuildBackdrop();
         }
 
-        GameObject Make(string name, PrimitiveType type, Vector3 pos, Vector3 scale, Material mat, bool collider = true)
-        {
-            var g = GameObject.CreatePrimitive(type);
-            g.name = name;
-            g.transform.position = pos;
-            g.transform.localScale = scale;
-            g.GetComponent<Renderer>().sharedMaterial = mat;
-            if (!collider) Destroy(g.GetComponent<Collider>());
-            return g;
-        }
-
         void BuildBackdrop()
         {
-            // Two parallax layers give the playfield motion without adding physics work.
-            for (int i=0;i<8;i++)
+            var mesh=new Mesh {name="Gradient sky quad"};
+            mesh.vertices=new[]{new Vector3(-1,-1,0),new Vector3(-1,1,0),new Vector3(1,1,0),new Vector3(1,-1,0)};
+            mesh.uv=new[]{Vector2.zero,Vector2.up,Vector2.one,Vector2.right};
+            mesh.triangles=new[]{0,1,2,0,2,3};
+            var shader=Resources.Load<Shader>("WispSky");
+            if(shader) { skyMaterial=new Material(shader); sky=WispToyArt.MeshPart(transform,"Sky gradient",mesh,new Vector3(0,0,14),new Vector3(30,20,1),skyMaterial); }
+            // Distant props move as intact groups. All imported art is non-colliding.
+            for(int i=0;i<9;i++)
             {
-                float x = -8 + i * 2.35f;
-                var c = Make("Puffy Cloud", PrimitiveType.Sphere,
-                    new Vector3(x, Random.Range(2.8f,6.2f), 7),
-                    new Vector3(Random.Range(1.5f,2.2f),.48f,.22f), cloud, false);
-                scenery.Add(c.transform);
+                var size=new Vector3(2.1f+(i%3)*.7f,1.05f+(i%3)*.22f,1.0f);
+                var pos=new Vector3(-12+i*3.15f,-4.4f+(i%4)*2.6f,9);
+                var c=WispCourseArt.Create(transform,"CourseCloud",pos,size,selectedWorld);
+                if(!c)c=WispToyArt.Cloud(transform,pos,1.55f,cloud);
+                scenery.Add(c);
             }
-            for (int i=0;i<6;i++)
+            for(int i=0;i<7;i++)
             {
-                float x = Random.Range(-8f,8f), y = Random.Range(-5f,5f);
-                var island = Make("Floating Toy Island", PrimitiveType.Cylinder,
-                    new Vector3(x,y,5), new Vector3(Random.Range(1.2f,2.2f),.38f,.7f), soil, false);
-                scenery.Add(island.transform);
-                Make("Soft Grass Top", PrimitiveType.Cylinder,
-                    new Vector3(x,y+.32f,4.98f), new Vector3(1.7f,.10f,.7f), grass, false);
+                float y=i%2==0?-3.5f+(i%3)*.45f:4.65f-(i%3)*.55f;
+                var pos=new Vector3(-11+i*3.8f,y,5.6f);
+                var island=WispCourseArt.Create(transform,i%3==0?"CourseWindmill":i%3==1?"MeadowV3Mobile":"CourseVillage",pos,new Vector3(2.8f,3.9f,2.0f),selectedWorld);
+                if(!island)island=WispToyArt.Island(transform,pos,new Vector3(2.7f,2.9f,2),soil,grass);
+                scenery.Add(island);
             }
+            for(int i=0;i<3;i++)
+            {
+                var pos=new Vector3(-7+i*6.5f,4.8f-i*.7f,8);
+                var balloon=WispCourseArt.Create(transform,"CourseBalloon",pos,new Vector3(.78f,1.55f,.75f),selectedWorld);
+                if(balloon)scenery.Add(balloon);
+            }
+            WispCourseArt.Create(transform,"MeadowV3Mobile",new Vector3(-5.3f,-6.6f,3),new Vector3(4.1f,4.2f,2.5f),selectedWorld);
+            WispCourseArt.Create(transform,"CourseWindmill",new Vector3(5.9f,-6.8f,3),new Vector3(3.8f,4.6f,2.3f),selectedWorld);
         }
 
+        public void SetPresentation(WispBootstrap.Mode mode)
+        {
+            bool gameplay=mode==WispBootstrap.Mode.Playing||mode==WispBootstrap.Mode.Paused;
+            foreach(var g in moving) if(g) g.SetActive(gameplay);
+            SetSky(mode==WispBootstrap.Mode.GameOver?2:mode==WispBootstrap.Mode.Collection?1:selectedWorld);
+        }
+        void SetSky(int index)
+        {
+            if(!skyMaterial) return;
+            skyMaterial.SetColor("_Top",index==1?new Color(.15f,.19f,.58f):index==2?new Color(.34f,.22f,.62f):new Color(.045f,.23f,.56f));
+            skyMaterial.SetColor("_Bottom",index==1?new Color(.70f,.67f,.95f):index==2?new Color(1,.62f,.46f):new Color(.61f,.83f,.87f));
+        }
         public void ApplyWorld(int index,Camera camera)
         {
+            selectedWorld=index; SetSky(index);
+            foreach(var skin in GetComponentsInChildren<WispCourseArt>(true))skin.Apply(index);
             Color sky=index==1?new Color(.10f,.14f,.34f):index==2?new Color(.98f,.68f,.76f):new Color(.40f,.73f,.98f);
             if(camera) camera.backgroundColor=sky;
             if(index==1) { grass.color=new Color(.25f,.48f,.55f); soil.color=new Color(.30f,.34f,.55f); cloud.color=new Color(.68f,.75f,1f); coral.color=new Color(.52f,.48f,.88f); }
@@ -83,7 +101,7 @@ namespace WispGame
 
         public void ResetCourse()
         {
-            foreach (var g in moving) if (g) Destroy(g);
+            foreach (var g in moving) if (g) { g.SetActive(false); Destroy(g); }
             moving.Clear();
             timer = 0;
             interval = 1.55f;
@@ -154,26 +172,25 @@ namespace WispGame
             marker.transform.position = new Vector3(11, center, 2);
             moving.Add(marker);
 
-            var star = Make("Wisp Star", PrimitiveType.Sphere, new Vector3(11,center,.8f),
-                new Vector3(.42f,.42f,.42f), gold);
-            star.GetComponent<Collider>().isTrigger = true;
+            var star = new GameObject("Wisp Star");
+            star.transform.position=new Vector3(11,center,0f);
+            var pickup=star.AddComponent<SphereCollider>(); pickup.radius=.21f; pickup.isTrigger=true;
+            var token=WispCourseArt.Create(star.transform,"CourseStar",Vector3.zero,new Vector3(.68f,.68f,.20f),selectedWorld);
+            if(!token)token=WispToyArt.MeshPart(star.transform,"Golden star",WispToyArt.Star,Vector3.zero,Vector3.one*.68f,gold).transform;
+            token.gameObject.AddComponent<WispToySpin>().speed=35;
             moving.Add(star);
 
-            // A small mint cap makes each obstacle read as a soft toy gate.
-            var capTop = Make("Mint Gate Cap", PrimitiveType.Sphere,
-                new Vector3(11, center + halfGap + .12f, -.05f),
-                new Vector3(1.12f,.25f,1.55f), mint, false);
-            var capBottom = Make("Mint Gate Cap", PrimitiveType.Sphere,
-                new Vector3(11, center - halfGap - .12f, -.05f),
-                new Vector3(1.12f,.25f,1.55f), mint, false);
-            moving.Add(capTop);
-            moving.Add(capBottom);
         }
 
         void AddHazard(string name, Vector3 pos, Vector3 scale)
         {
-            var h = Make(name, PrimitiveType.Cube, pos, scale, coral);
-            h.GetComponent<Collider>().isTrigger = false;
+            var h=new GameObject(name); h.transform.position=pos;
+            var collider=h.AddComponent<BoxCollider>(); collider.size=scale;
+            bool top=name.StartsWith("Top");
+            // Visual geometry is normalized to the exact legacy hitbox. No FBX collider is used.
+            var visual=WispCourseArt.Create(h.transform,"CourseGateV3",Vector3.zero,scale,selectedWorld,top);
+            if(!visual)visual=WispCourseArt.Create(h.transform,"CourseGate",Vector3.zero,scale,selectedWorld,top);
+            if(!visual)WispToyArt.MeshPart(h.transform,"Collision-aligned fallback",WispToyArt.Pillar,Vector3.zero,scale,soil);
             moving.Add(h);
         }
 
