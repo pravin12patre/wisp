@@ -33,6 +33,8 @@ namespace WispGame
         public static Color BirdColor(int i) => i==1?new Color(.26f,.72f,.38f):i==2?new Color(.96f,.37f,.58f):Blue;
         public static Transform Bird(Transform parent,int index,bool sleepy=false)
         {
+            var imported=WispModelAsset.Create(parent,index,sleepy);
+            if(imported)return imported;
             var root=new GameObject("Sculpted Wisp").transform; root.SetParent(parent,false);
             Color c=BirdColor(index), dark=Color.Lerp(c,new Color(.08f,.12f,.40f),.24f);
             // Pear-shaped body, oversized cheek mask, glossy eyes, layered wings and crest.

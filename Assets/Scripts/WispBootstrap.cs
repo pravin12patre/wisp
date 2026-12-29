@@ -79,14 +79,14 @@ namespace WispGame
         {
             var light = new GameObject("Soft Toy Lighting").AddComponent<Light>();
             light.type = LightType.Directional;
-            light.intensity = 1.45f;
+            light.intensity = .86f;
             light.color = new Color(1f,.90f,.78f);
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(.66f,.76f,.96f);
-            RenderSettings.ambientEquatorColor = new Color(.55f,.52f,.70f);
+            RenderSettings.ambientSkyColor = new Color(.43f,.54f,.72f);
+            RenderSettings.ambientEquatorColor = new Color(.36f,.33f,.45f);
             RenderSettings.ambientGroundColor = new Color(.37f,.34f,.48f);
             var fill = new GameObject("Cool rim light").AddComponent<Light>();
-            fill.type=LightType.Directional; fill.intensity=.48f; fill.color=new Color(.66f,.80f,1f); fill.transform.rotation=Quaternion.Euler(15,145,0);
+            fill.type=LightType.Directional; fill.intensity=.29f; fill.color=new Color(.66f,.80f,1f); fill.transform.rotation=Quaternion.Euler(15,145,0);
             light.transform.rotation = Quaternion.Euler(35, -25, 0);
         }
 
@@ -193,11 +193,15 @@ namespace WispGame
             ApplyTrail(WispProgression.SelectedTrail);
         }
         Transform bird;
+        Transform wingLeft,wingRight;
+        Quaternion leftRest,rightRest;
         public void ApplyCharacter(int index)
         {
             if(bird) { bird.gameObject.SetActive(false); Destroy(bird.gameObject); }
             bird=WispToyArt.Bird(art,index);
             bird.localScale=Vector3.one*.79f;
+            wingLeft=WispModelAsset.Find(bird,"Wing Left");wingRight=WispModelAsset.Find(bird,"Wing Right");
+            leftRest=wingLeft?wingLeft.localRotation:Quaternion.identity;rightRest=wingRight?wingRight.localRotation:Quaternion.identity;
         }
         public void ApplyTrail(int index)
         {
@@ -250,11 +254,11 @@ namespace WispGame
             }
             holding = held;
             wingClock += Time.deltaTime * (holding ? 20 : 11);
-            var wing = bird ? bird.Find("Wing Left") : null;
-            var otherWing = bird ? bird.Find("Wing Right") : null;
+            var wing = wingLeft;
+            var otherWing = wingRight;
             float flap = Mathf.Sin(wingClock) * (holding ? 35 : 16);
-            if (wing) wing.localRotation = Quaternion.Euler(0, 0, flap);
-            if (otherWing) otherWing.localRotation = Quaternion.Euler(0, 0, -flap);
+            if (wing) wing.localRotation = leftRest * Quaternion.Euler(0, 0, flap);
+            if (otherWing) otherWing.localRotation = rightRest * Quaternion.Euler(0, 0, -flap);
             art.localRotation = Quaternion.Lerp(art.localRotation, Quaternion.Euler(0,0,-Mathf.Clamp(body.linearVelocity.y * 5,-25,25)), Time.deltaTime * 8);
         }
 

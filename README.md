@@ -38,3 +38,25 @@ The approved reference has four character thumbnails while the existing progress
 this revision deliberately preserves the three existing characters instead of inventing new unlocks.
 Blender is optional for this procedural version, but recommended for a production sculpt,
 rig, UVs, authored materials, higher-detail environments, and final matching to the concept.
+
+## Blender art quality gate (Design V2.1)
+
+The home screen now uses original rendered 3D garden artwork and separately rendered
+beveled WISP lettering, play control and medallions, with actual interactive Unity
+buttons. Each of the three cosmetic characters has a matching home-art render.
+The character is a Unity-importable FBX with a continuous UV-painted body, separate
+eye, beak, wing and tail geometry, and named animated wing pivots; the same mesh
+is used for flight and collection previews. The home illustration is pre-rendered
+for consistent art direction and mobile performance, not a live 3D scene.
+
+- [Home composition art preview](Docs/Preview/Home-Composition.jpg) — rendered asset
+  layout review, not a Unity screenshot.
+- [Blender source and validation notes](Docs/Blender-Art-Gate.md).
+- Source scene: Art/Blender/WispHome.blend.
+- Game model: Assets/Resources/Art/WispBird.fbx.
+
+This is a first authored Blender art pass, not an exact match to the concept.
+The gameplay environment still uses the earlier runtime scenery. Unity compilation,
+rendering, orientation, colors, feel and real-device performance remain untested.
+The Built-in Render Pipeline is retained to avoid invalidating the existing shaders
+before the art gate; a URP conversion is intentionally deferred.
