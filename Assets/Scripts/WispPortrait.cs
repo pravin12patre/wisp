@@ -41,7 +41,11 @@ namespace WispGame
                 {
                     WispToyArt.Island(model,new Vector3(0,-.45f,.15f),new Vector3(2.75f,1.25f,1.5f),WispToyArt.Clay(new Color(.66f,.38f,.29f)),WispToyArt.Clay(new Color(.47f,.73f,.21f)));
                 }
-                else if(!sleepy) WispToyArt.Blob(model,"Display plinth",new Vector3(0,-.78f,.08f),new Vector3(1.55f,.19f,1.1f),WispToyArt.Gold);
+                else if(!sleepy)
+                {
+                    if(!WispCourseArt.Create(model,"CollectionPlinth",new Vector3(0,-.84f,.08f),new Vector3(1.62f,.23f,1.15f),0))
+                        WispToyArt.Blob(model,"Display plinth",new Vector3(0,-.78f,.08f),new Vector3(1.55f,.19f,1.1f),WispToyArt.Gold);
+                }
             }
             else if(type=="TRAILS")
             {
@@ -56,8 +60,8 @@ namespace WispGame
             else
             {
                 Color g=id==0?new Color(.49f,.76f,.27f):id==1?new Color(.32f,.48f,.76f):new Color(.93f,.42f,.68f);
-                var garden=WispToyArt.Island(model,new Vector3(0,.25f,0),new Vector3(1.8f,1.2f,1.4f),WispToyArt.Clay(Color.Lerp(g,new Color(.57f,.35f,.30f),.5f)),WispToyArt.Clay(g));
-                WispToyArt.Windmill(garden);
+                var garden=WispCourseArt.Create(model,"CourseWindmill",new Vector3(0,0,0),new Vector3(1.78f,1.95f,1.2f),id);
+                if(!garden){garden=WispToyArt.Island(model,new Vector3(0,.25f,0),new Vector3(1.8f,1.2f,1.4f),WispToyArt.Clay(Color.Lerp(g,new Color(.57f,.35f,.30f),.5f)),WispToyArt.Clay(g));WispToyArt.Windmill(garden);}
             }
             foreach(var tr in model.GetComponentsInChildren<Transform>(true))tr.gameObject.layer=30;
             nextFrame=0;

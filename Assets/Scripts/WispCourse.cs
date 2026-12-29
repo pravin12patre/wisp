@@ -48,31 +48,31 @@ namespace WispGame
             mesh.triangles=new[]{0,1,2,0,2,3};
             var shader=Resources.Load<Shader>("WispSky");
             if(shader) { skyMaterial=new Material(shader); sky=WispToyArt.MeshPart(transform,"Sky gradient",mesh,new Vector3(0,0,14),new Vector3(30,20,1),skyMaterial); }
-            // Fixed deterministic scenery, with attached turf and silhouettes moving as groups.
+            // Distant props move as intact groups. All imported art is non-colliding.
             for(int i=0;i<9;i++)
             {
-                var c=WispToyArt.Cloud(transform,new Vector3(-12+i*3.15f,-4.4f+(i%4)*2.6f,9),1.15f+(i%3)*.45f,cloud);
+                var size=new Vector3(2.1f+(i%3)*.7f,1.05f+(i%3)*.22f,1.0f);
+                var pos=new Vector3(-12+i*3.15f,-4.4f+(i%4)*2.6f,9);
+                var c=WispCourseArt.Create(transform,"CourseCloud",pos,size,selectedWorld);
+                if(!c)c=WispToyArt.Cloud(transform,pos,1.55f,cloud);
                 scenery.Add(c);
             }
             for(int i=0;i<7;i++)
             {
-                float y=i%2==0?-2.7f+(i%3)*.45f:3.9f-(i%3)*.55f;
-                var island=WispToyArt.Island(transform,new Vector3(-11+i*3.8f,y,5),new Vector3(2.7f,2.9f,2),soil,grass);
-                if(i%3==0) WispToyArt.Windmill(island);
+                float y=i%2==0?-3.5f+(i%3)*.45f:4.65f-(i%3)*.55f;
+                var pos=new Vector3(-11+i*3.8f,y,5.6f);
+                var island=WispCourseArt.Create(transform,i%3==0?"CourseWindmill":"CourseVillage",pos,new Vector3(2.8f,3.9f,2.0f),selectedWorld);
+                if(!island)island=WispToyArt.Island(transform,pos,new Vector3(2.7f,2.9f,2),soil,grass);
                 scenery.Add(island);
             }
             for(int i=0;i<3;i++)
             {
-                var balloon=new GameObject("Floating toy balloon").transform;
-                balloon.SetParent(transform,false);balloon.localPosition=new Vector3(-7+i*6.5f,4.8f-i*.7f,8);
-                WispToyArt.Blob(balloon,"Balloon envelope",Vector3.zero,new Vector3(.78f,1.05f,.78f),new Color(1,.53f,.44f));
-                WispToyArt.Blob(balloon,"Golden stripe",new Vector3(0,0,-.34f),new Vector3(.25f,.95f,.15f),new Color(1,.78f,.35f));
-                WispToyArt.Blob(balloon,"Basket",new Vector3(0,-.69f,0),new Vector3(.25f,.20f,.25f),new Color(.66f,.36f,.19f));
-                scenery.Add(balloon);
+                var pos=new Vector3(-7+i*6.5f,4.8f-i*.7f,8);
+                var balloon=WispCourseArt.Create(transform,"CourseBalloon",pos,new Vector3(.78f,1.55f,.75f),selectedWorld);
+                if(balloon)scenery.Add(balloon);
             }
-            // Foreground grassy ledges frame the screen without interfering with play.
-            WispToyArt.Island(transform,new Vector3(-5.3f,-5.4f,3),new Vector3(4.4f,3.2f,3),soil,grass);
-            WispToyArt.Island(transform,new Vector3(5.9f,-5.8f,3),new Vector3(3.4f,3.0f,2.6f),soil,grass);
+            WispCourseArt.Create(transform,"CourseVillage",new Vector3(-5.3f,-6.6f,3),new Vector3(4.1f,4.2f,2.5f),selectedWorld);
+            WispCourseArt.Create(transform,"CourseWindmill",new Vector3(5.9f,-6.8f,3),new Vector3(3.8f,4.6f,2.3f),selectedWorld);
         }
 
         public void SetPresentation(WispBootstrap.Mode mode)
@@ -90,6 +90,7 @@ namespace WispGame
         public void ApplyWorld(int index,Camera camera)
         {
             selectedWorld=index; SetSky(index);
+            foreach(var skin in GetComponentsInChildren<WispCourseArt>(true))skin.Apply(index);
             Color sky=index==1?new Color(.10f,.14f,.34f):index==2?new Color(.98f,.68f,.76f):new Color(.40f,.73f,.98f);
             if(camera) camera.backgroundColor=sky;
             if(index==1) { grass.color=new Color(.25f,.48f,.55f); soil.color=new Color(.30f,.34f,.55f); cloud.color=new Color(.68f,.75f,1f); coral.color=new Color(.52f,.48f,.88f); }
@@ -174,8 +175,9 @@ namespace WispGame
             var star = new GameObject("Wisp Star");
             star.transform.position=new Vector3(11,center,0f);
             var pickup=star.AddComponent<SphereCollider>(); pickup.radius=.21f; pickup.isTrigger=true;
-            var visual=WispToyArt.MeshPart(star.transform,"Golden star",WispToyArt.Star,Vector3.zero,Vector3.one*.68f,gold);
-            visual.AddComponent<WispToySpin>().speed=35;
+            var token=WispCourseArt.Create(star.transform,"CourseStar",Vector3.zero,new Vector3(.68f,.68f,.20f),selectedWorld);
+            if(!token)token=WispToyArt.MeshPart(star.transform,"Golden star",WispToyArt.Star,Vector3.zero,Vector3.one*.68f,gold).transform;
+            token.gameObject.AddComponent<WispToySpin>().speed=35;
             moving.Add(star);
 
         }
@@ -185,11 +187,9 @@ namespace WispGame
             var h=new GameObject(name); h.transform.position=pos;
             var collider=h.AddComponent<BoxCollider>(); collider.size=scale;
             bool top=name.StartsWith("Top");
-            // Preserve the original collision box and inner gap; artwork is deliberately contained.
-            var island=WispToyArt.Island(h.transform,new Vector3(0,top?-scale.y*.5f+.55f:scale.y*.5f-.55f,0),
-                new Vector3(scale.x*.98f,scale.y*.96f,scale.z*.88f),soil,grass,false);
-            if(top) island.localRotation=Quaternion.Euler(0,0,180);
-            WispToyArt.MeshPart(h.transform,"Collision-aligned clay pillar",WispToyArt.Pillar,Vector3.zero,scale,soil);
+            // Visual geometry is normalized to the exact legacy hitbox. No FBX collider is used.
+            var visual=WispCourseArt.Create(h.transform,"CourseGate",Vector3.zero,scale,selectedWorld,top);
+            if(!visual)WispToyArt.MeshPart(h.transform,"Collision-aligned fallback",WispToyArt.Pillar,Vector3.zero,scale,soil);
             moving.Add(h);
         }
 

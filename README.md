@@ -56,7 +56,27 @@ for consistent art direction and mobile performance, not a live 3D scene.
 - Game model: Assets/Resources/Art/WispBird.fbx.
 
 This is a first authored Blender art pass, not an exact match to the concept.
-The gameplay environment still uses the earlier runtime scenery. Unity compilation,
+The gameplay environment has since been upgraded in the V2.2 course art pass below. Unity compilation,
 rendering, orientation, colors, feel and real-device performance remain untested.
 The Built-in Render Pipeline is retained to avoid invalidating the existing shaders
 before the art gate; a URP conversion is intentionally deferred.
+
+
+## Design V2.2 — live course and screen art
+
+Seven original Blender-authored FBX props ship with the game: collision-aligned gates,
+village garden, windmill garden and animated rotor, cloud, balloon, collectible star,
+and collection plinth. Gameplay and collection load the same assets at runtime;
+legacy visual meshes are retained only as import fallbacks. Gate collision boxes,
+speed, scoring and progression remain unchanged.
+
+The pause, result and collection screens now use original rendered molded surfaces.
+The sleeping artwork has a separate variant for each existing character; the result
+view uses the original garden at sunset. Score and star counters pulse on updates.
+Existing buttons remain interactive and collection uses live 3D cosmetic previews.
+
+**Art/layout review (not Unity screenshots):**
+[Gameplay](Docs/Preview/Gameplay-Composition.jpg) ·
+[Pause](Docs/Preview/Pause-Composition.jpg) ·
+[Results](Docs/Preview/Results-Composition.jpg).
+See [V2.2 verification and remaining work](Docs/Toy-Universe-Art-Pass.md).
