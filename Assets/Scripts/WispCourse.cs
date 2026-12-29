@@ -61,7 +61,7 @@ namespace WispGame
             {
                 float y=i%2==0?-3.5f+(i%3)*.45f:4.65f-(i%3)*.55f;
                 var pos=new Vector3(-11+i*3.8f,y,5.6f);
-                var island=WispCourseArt.Create(transform,i%3==0?"CourseWindmill":"CourseVillage",pos,new Vector3(2.8f,3.9f,2.0f),selectedWorld);
+                var island=WispCourseArt.Create(transform,i%3==0?"CourseWindmill":i%3==1?"MeadowV3Mobile":"CourseVillage",pos,new Vector3(2.8f,3.9f,2.0f),selectedWorld);
                 if(!island)island=WispToyArt.Island(transform,pos,new Vector3(2.7f,2.9f,2),soil,grass);
                 scenery.Add(island);
             }
@@ -71,7 +71,7 @@ namespace WispGame
                 var balloon=WispCourseArt.Create(transform,"CourseBalloon",pos,new Vector3(.78f,1.55f,.75f),selectedWorld);
                 if(balloon)scenery.Add(balloon);
             }
-            WispCourseArt.Create(transform,"CourseVillage",new Vector3(-5.3f,-6.6f,3),new Vector3(4.1f,4.2f,2.5f),selectedWorld);
+            WispCourseArt.Create(transform,"MeadowV3Mobile",new Vector3(-5.3f,-6.6f,3),new Vector3(4.1f,4.2f,2.5f),selectedWorld);
             WispCourseArt.Create(transform,"CourseWindmill",new Vector3(5.9f,-6.8f,3),new Vector3(3.8f,4.6f,2.3f),selectedWorld);
         }
 
@@ -84,8 +84,8 @@ namespace WispGame
         void SetSky(int index)
         {
             if(!skyMaterial) return;
-            skyMaterial.SetColor("_Top",index==1?new Color(.15f,.19f,.58f):index==2?new Color(.34f,.22f,.62f):new Color(.07f,.34f,.96f));
-            skyMaterial.SetColor("_Bottom",index==1?new Color(.70f,.67f,.95f):index==2?new Color(1,.62f,.46f):new Color(.76f,.87f,1));
+            skyMaterial.SetColor("_Top",index==1?new Color(.15f,.19f,.58f):index==2?new Color(.34f,.22f,.62f):new Color(.045f,.23f,.56f));
+            skyMaterial.SetColor("_Bottom",index==1?new Color(.70f,.67f,.95f):index==2?new Color(1,.62f,.46f):new Color(.61f,.83f,.87f));
         }
         public void ApplyWorld(int index,Camera camera)
         {
@@ -188,7 +188,8 @@ namespace WispGame
             var collider=h.AddComponent<BoxCollider>(); collider.size=scale;
             bool top=name.StartsWith("Top");
             // Visual geometry is normalized to the exact legacy hitbox. No FBX collider is used.
-            var visual=WispCourseArt.Create(h.transform,"CourseGate",Vector3.zero,scale,selectedWorld,top);
+            var visual=WispCourseArt.Create(h.transform,"CourseGateV3",Vector3.zero,scale,selectedWorld,top);
+            if(!visual)visual=WispCourseArt.Create(h.transform,"CourseGate",Vector3.zero,scale,selectedWorld,top);
             if(!visual)WispToyArt.MeshPart(h.transform,"Collision-aligned fallback",WispToyArt.Pillar,Vector3.zero,scale,soil);
             moving.Add(h);
         }

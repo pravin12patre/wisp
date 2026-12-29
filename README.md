@@ -80,3 +80,12 @@ Existing buttons remain interactive and collection uses live 3D cosmetic preview
 [Pause](Docs/Preview/Pause-Composition.jpg) ·
 [Results](Docs/Preview/Results-Composition.jpg).
 See [V2.2 verification and remaining work](Docs/Toy-Universe-Art-Pass.md).
+
+## Design V3 — Toy Atelier
+
+A new original sculpt, art-directed miniature garden, enamel interface and live
+home mascot have replaced the previous art pass. The existing arcade loop and
+progression remain intact. Start with the [V3 home art review](Docs/Preview/Atelier-Home-Review.jpg)
+and [V3 implementation and Unity review instructions](Docs/Atelier-V3.md).
+These renders are Blender reviews, not actual Unity screenshots. Use the new
+**WISP > Art review > Capture live home** Editor menu to verify the real running home.

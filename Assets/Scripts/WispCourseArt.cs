@@ -67,20 +67,23 @@ namespace WispGame
             Color c=new Color(.73f,.55f,.40f);float gloss=.24f;
             if(n.Contains("rock"))
             {
-                c=world==1?new Color(.39f,.39f,.63f):world==2?new Color(.73f,.41f,.59f):new Color(.66f,.39f,.27f);
-                if(n.Contains("light"))c=Color.Lerp(c,Color.white,.18f);if(n.Contains("dark"))c=Color.Lerp(c,new Color(.20f,.13f,.22f),.28f);
+                c=world==1?new Color(.39f,.39f,.63f):world==2?new Color(.73f,.41f,.59f):new Color(.55f,.32f,.22f);
+                if(n.Contains("light"))c=Color.Lerp(c,Color.white,.08f);if(n.Contains("dark"))c=Color.Lerp(c,new Color(.20f,.13f,.22f),.13f);
             }
             else if(n.Contains("grass"))
             {
-                c=world==1?new Color(.30f,.62f,.63f):world==2?new Color(.92f,.47f,.68f):new Color(.53f,.75f,.20f);
+                c=world==1?new Color(.30f,.62f,.63f):world==2?new Color(.92f,.47f,.68f):new Color(.36f,.59f,.18f);
                 if(n.Contains("light"))c=Color.Lerp(c,new Color(1,.95f,.65f),.25f);if(n.Contains("dark"))c*=.73f;
             }
-            else if(n.Contains("gold")){c=new Color(1,.68f,.13f);gloss=.57f;}
+            else if(n.Contains("leaf"))c=new Color(.19f,.47f,.24f);
+            else if(n.Contains("pebble"))c=new Color(.80f,.68f,.51f);
+            else if(n.Contains("gold")||n.Contains("honey enamel")){c=new Color(1,.68f,.13f);gloss=.57f;}
             else if(n.Contains("stucco"))c=new Color(1,.84f,.60f);
             else if(n.Contains("roof"))c=new Color(.92f,.39f,.24f);
             else if(n.Contains("wood"))c=new Color(.61f,.36f,.18f);
             else if(n.Contains("window")){c=new Color(.15f,.38f,.56f);gloss=.53f;}
             else if(n.Contains("cloud"))c=world==1?new Color(.72f,.76f,1):world==2?new Color(1,.82f,.91f):new Color(.93f,.94f,1);
+            else if(n.Contains("flower")&&n.Contains("cream"))c=new Color(1,.76f,.24f);
             else if(n.Contains("coral")||n.Contains("flower"))c=new Color(1,.47f,.45f);
             else if(n.Contains("honey"))c=new Color(1,.79f,.29f);
             c.a=1;

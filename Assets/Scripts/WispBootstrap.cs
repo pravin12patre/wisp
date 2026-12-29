@@ -79,15 +79,17 @@ namespace WispGame
         {
             var light = new GameObject("Soft Toy Lighting").AddComponent<Light>();
             light.type = LightType.Directional;
-            light.intensity = .86f;
-            light.color = new Color(1f,.90f,.78f);
+            light.intensity = 1.04f;
+            light.color = new Color(1f,.87f,.70f);
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = new Color(.43f,.54f,.72f);
             RenderSettings.ambientEquatorColor = new Color(.36f,.33f,.45f);
             RenderSettings.ambientGroundColor = new Color(.37f,.34f,.48f);
             var fill = new GameObject("Cool rim light").AddComponent<Light>();
-            fill.type=LightType.Directional; fill.intensity=.29f; fill.color=new Color(.66f,.80f,1f); fill.transform.rotation=Quaternion.Euler(15,145,0);
+            fill.type=LightType.Directional; fill.intensity=.45f; fill.color=new Color(.66f,.80f,1f); fill.transform.rotation=Quaternion.Euler(15,145,0);
             light.transform.rotation = Quaternion.Euler(35, -25, 0);
+            var rim = new GameObject("Atelier warm edge").AddComponent<Light>();
+            rim.type=LightType.Directional;rim.intensity=.28f;rim.color=new Color(1f,.68f,.38f);rim.transform.rotation=Quaternion.Euler(42,155,0);
         }
 
         public void SetMode(Mode mode)

@@ -19,13 +19,14 @@ namespace WispGame
         WispPortrait[] items=new WispPortrait[3];
         WispPortrait hero,sleepy,result;
         RawImage homeArt;
+        bool atelierLive;
         Image sleepArt,resultArt;
         int lastHudScore=-1,lastHudStars=-1;
         float scorePulse,starPulse;
         string activeTab="CHARACTERS";
         string[] categories={"CHARACTERS","TRAILS","WORLDS"};
         string[] labels={"Characters","Trails","Themes"};
-        Color cream=new Color(1,.95f,.88f),navy=new Color(.17f,.15f,.36f),gold=new Color(1,.70f,.15f),blue=new Color(.20f,.45f,.98f),lavender=new Color(.82f,.80f,.98f);
+        Color cream=new Color(1,.95f,.86f),navy=new Color(.075f,.17f,.23f),gold=new Color(1,.73f,.25f),blue=new Color(.10f,.36f,.52f),lavender=new Color(.73f,.86f,.86f);
         readonly Dictionary<string,Sprite> sprites=new Dictionary<string,Sprite>();
         Coroutine fade;
         Rect lastArea; int lastW,lastH;
@@ -155,10 +156,10 @@ namespace WispGame
             var b=Action(p,"","glass",x,y,w,h,callback);Skin(b.GetComponent<Image>(),"NavMedallion","glass");Icon(b.transform,icon,cream,.23f,.22f,.54f,.56f);
             if(title!="")Label(p,title,28,cream,x-.035f,y-.046f,w+.07f,.04f,true);
         }
-        WispPortrait Portrait(Transform p,string label,float x,float y,float w,float h,int id,bool sleep,bool island)
+        WispPortrait Portrait(Transform p,string label,float x,float y,float w,float h,int id,bool sleep,bool island,bool heroOnly=false)
         {
             var rect=RectAt(p,label,x,y,w,h);var im=rect.gameObject.AddComponent<RawImage>();im.raycastTarget=false;
-            var preview=rect.gameObject.AddComponent<WispPortrait>();preview.Configure(im,id,sleep,island);return preview;
+            var preview=rect.gameObject.AddComponent<WispPortrait>();preview.Configure(im,id,sleep,island,heroOnly);return preview;
         }
         Sprite AuthoredSprite(string asset)
         {
@@ -170,7 +171,8 @@ namespace WispGame
         }
         void Skin(Image im,string asset,string fallback)
         {
-            var art=AuthoredSprite(asset);
+            string newAsset=asset=="PlayPill"?"AtelierPlay":asset=="BluePill"?"AtelierBlue":asset=="CreamPill"?"AtelierCream":asset=="NavMedallion"?"AtelierNav":asset=="HudChip"?"AtelierChip":asset=="PausePanel"?"AtelierCard":asset=="CollectionTile"?"AtelierTile":asset=="SelectedTile"?"AtelierSelected":asset;
+            var art=AuthoredSprite(newAsset);if(!art)art=AuthoredSprite(asset);
             im.sprite=art?art:Surface(fallback);im.type=art?Image.Type.Simple:Image.Type.Sliced;
         }
         Image Artwork(Transform p,string asset,float x,float y,float w,float h)
@@ -191,7 +193,7 @@ namespace WispGame
         void Evening(Transform p)
         {
             Matte(p,new Color(.10f,.075f,.25f));
-            var texture=Resources.Load<Texture2D>("Art/SunsetGarden");
+            var texture=Resources.Load<Texture2D>("Art/AtelierEvening") ?? Resources.Load<Texture2D>("Art/SunsetGarden");
             if(texture)
             {
                 var im=RectAt(p,"Evening garden",-.025f,-.04f,1.05f,1.08f).gameObject.AddComponent<RawImage>();
@@ -202,21 +204,20 @@ namespace WispGame
         }
         void CollectionBackdrop(Transform p)
         {
-            Matte(p,new Color(.10f,.09f,.25f));
+            Matte(p,new Color(.035f,.10f,.17f));
             var t=new Texture2D(96,144,TextureFormat.RGBA32,false);t.wrapMode=TextureWrapMode.Clamp;t.filterMode=FilterMode.Bilinear;
             for(int y=0;y<t.height;y++)for(int x=0;x<t.width;x++)
             {
                 float u=x/95f,v=y/143f;float glow=Mathf.Exp(-5*(u-.5f)*(u-.5f)-10*(v-.62f)*(v-.62f));
-                t.SetPixel(x,y,Color.Lerp(new Color(.10f,.085f,.25f),new Color(.42f,.38f,.68f),glow));
+                t.SetPixel(x,y,Color.Lerp(new Color(.035f,.10f,.17f),new Color(.19f,.39f,.46f),glow));
             }
             t.Apply();var im=RectAt(p,"Collector cabinet backdrop",0,0,1,1).gameObject.AddComponent<RawImage>();im.texture=t;im.raycastTarget=false;
         }
-        string SleepAsset => WispProgression.SelectedCharacter==1?"SleepMint":WispProgression.SelectedCharacter==2?"SleepPip":"SleepWisp";
+        string SleepAsset => WispProgression.SelectedCharacter==1?"AtelierSleepMint":WispProgression.SelectedCharacter==2?"AtelierSleepPip":"AtelierSleepWisp";
         void HomeMedallion(Transform p,string title,string icon,float x,float y,float w,float h,UnityAction action)
         {
             var b=Action(p,"","glass",x,y,w,h,action);
-            var im=b.GetComponent<Image>();var art=AuthoredSprite("NavMedallion");
-            if(art){im.sprite=art;im.type=Image.Type.Simple;im.preserveAspect=true;}
+            var im=b.GetComponent<Image>();Skin(im,"NavMedallion","glass");im.preserveAspect=true;
             Icon(b.transform,icon,cream,.28f,.28f,.44f,.44f);
             if(title!="")Label(p,title,36,cream,x-.055f,y-.041f,w+.11f,.042f,true);
         }
@@ -225,11 +226,14 @@ namespace WispGame
             var p=home.transform;
             var matte=RectAt(p,"Portrait stage matte",-3,-.4f,7,1.8f).gameObject.AddComponent<Image>();
             matte.color=new Color(.075f,.18f,.38f);matte.raycastTarget=false;
-            var texture=Resources.Load<Texture2D>("Art/HomeGarden");
+            var texture=Resources.Load<Texture2D>("Art/AtelierGarden");
+            atelierLive=texture&&Resources.Load<GameObject>("Art/WispV3");
+            if(!atelierLive)texture=Resources.Load<Texture2D>("Art/AtelierHome") ?? Resources.Load<Texture2D>("Art/HomeGarden");
             if(texture)
             {
                 homeArt=RectAt(p,"Original rendered Toy Universe",-0.025f,-.04f,1.05f,1.08f).gameObject.AddComponent<RawImage>();
                 homeArt.texture=texture;homeArt.raycastTarget=false;
+                if(atelierLive)hero=Portrait(p,"Live Atelier mascot",.23f,.405f,.54f,.275f,WispProgression.SelectedCharacter,false,false,true);
             }
             else hero=Portrait(p,"Fallback hero bird",-.045f,.24f,1.09f,.45f,WispProgression.SelectedCharacter,false,true);
             // Soft foreground fade keeps navigation readable on every home skin.
@@ -237,13 +241,13 @@ namespace WispGame
             {
                 var fadeTexture=new Texture2D(2,64,TextureFormat.RGBA32,false);
                 fadeTexture.wrapMode=TextureWrapMode.Clamp;fadeTexture.filterMode=FilterMode.Bilinear;
-                for(int y=0;y<64;y++)for(int x=0;x<2;x++)fadeTexture.SetPixel(x,y,new Color(.055f,.065f,.13f,.62f*Mathf.Pow(1-y/63f,1.55f)));
+                for(int y=0;y<64;y++)for(int x=0;x<2;x++)fadeTexture.SetPixel(x,y,new Color(.025f,.078f,.13f,.89f*Mathf.Pow(1-y/63f,1.55f)));
                 fadeTexture.Apply();
                 var fadeImage=RectAt(p,"Footer contrast fade",-0.025f,-.04f,1.05f,.32f).gameObject.AddComponent<RawImage>();
                 fadeImage.texture=fadeTexture;fadeImage.raycastTarget=false;
             }
             HomeMedallion(p,"","gear",.825f,.899f,.15f,.078f,()=>OpenUtility("Settings"));
-            var logo=AuthoredSprite("WispLogo");
+            var logo=AuthoredSprite("AtelierLogo") ?? AuthoredSprite("WispLogo");
             if(logo)
             {
                 var im=RectAt(p,"Beveled WISP wordmark",.075f,.753f,.85f,.213f).gameObject.AddComponent<Image>();
@@ -253,8 +257,7 @@ namespace WispGame
             else Label(p,"WISP",154,cream,.08f,.73f,.84f,.14f,true);
             Label(p,"Fly · Collect · Explore",40,cream,.10f,.718f,.80f,.049f,true);
             var play=Action(p,"Play","gold",.19f,.182f,.62f,.112f,game.StartRun,70,"play");
-            var skin=AuthoredSprite("PlayPill");
-            if(skin){var im=play.GetComponent<Image>();im.sprite=skin;im.type=Image.Type.Simple;im.preserveAspect=false;}
+            Skin(play.GetComponent<Image>(),"PlayPill","gold");
             HomeMedallion(p,"Collection","star",.10f,.081f,.19f,.095f,game.OpenCollection);
             HomeMedallion(p,"High Score","chart",.405f,.081f,.19f,.095f,()=>OpenUtility("High Score"));
             HomeMedallion(p,"Rewards","gift",.71f,.081f,.19f,.095f,()=>OpenUtility("Rewards"));
@@ -272,7 +275,7 @@ namespace WispGame
         {
             var p=pause.transform;var shade=RectAt(p,"Dim scrim",-1.5f,-.25f,4,1.5f).gameObject.AddComponent<Image>();shade.color=new Color(.06f,.08f,.24f,.70f);
             var card=Plate(p,"Molded pause card","card",.07f,.245f,.86f,.49f);Skin(card,"PausePanel","card");
-            if(AuthoredSprite("SleepWisp"))sleepArt=Artwork(p,"SleepWisp",.25f,.60f,.50f,.25f);
+            if(AuthoredSprite("AtelierSleepWisp"))sleepArt=Artwork(p,"AtelierSleepWisp",.25f,.60f,.50f,.25f);
             else sleepy=Portrait(p,"Sleeping Wisp",.27f,.60f,.46f,.23f,WispProgression.SelectedCharacter,true,false);
             Label(p,"Paused",76,navy,.12f,.548f,.76f,.095f);
             Action(p,"Resume","gold",.16f,.445f,.68f,.095f,game.Resume,48,"play");
@@ -285,7 +288,7 @@ namespace WispGame
             Label(p,"Game Over",77,cream,.075f,.845f,.85f,.095f,true);
             var card=Plate(p,"Flight result","glass",.085f,.36f,.83f,.42f);
             Skin(card,"CollectionTile","glass");
-            if(AuthoredSprite("SleepWisp"))resultArt=Artwork(p,"SleepWisp",.14f,.52f,.48f,.25f);
+            if(AuthoredSprite("AtelierSleepWisp"))resultArt=Artwork(p,"AtelierSleepWisp",.14f,.52f,.48f,.25f);
             else result=Portrait(p,"Wisp resting",.12f,.52f,.50f,.25f,WispProgression.SelectedCharacter,true,false);
             Label(p,"Score",37,cream,.55f,.665f,.33f,.045f,true);
             overScore=Label(p,"0",108,cream,.51f,.56f,.40f,.11f,true);
@@ -354,8 +357,8 @@ namespace WispGame
             target.SetActive(true);fade=StartCoroutine(Fade(target.GetComponent<CanvasGroup>()));
             if(mode==WispBootstrap.Mode.Home)
             {
-                if(hero)hero.SetContent("CHARACTERS",WispProgression.SelectedCharacter,false,true);
-                if(homeArt)
+                if(hero)hero.SetContent("CHARACTERS",WispProgression.SelectedCharacter,false,!atelierLive);
+                if(homeArt&&!atelierLive&&!Resources.Load<Texture2D>("Art/AtelierHome"))
                 {
                     var art=Resources.Load<Texture2D>("Art/"+(WispProgression.SelectedCharacter==1?"HomeGardenMint":WispProgression.SelectedCharacter==2?"HomeGardenPip":"HomeGarden"));
                     if(art)homeArt.texture=art;

@@ -7,6 +7,7 @@ namespace WispGame
     public static class WispModelAsset
     {
         static GameObject prefab;
+        static bool atelier;
         static readonly Dictionary<string,Material> paints=new Dictionary<string,Material>();
         static readonly string[] mapNames={"WispBody","MintBody","PipBody"};
         public static Transform Find(Transform parent,string name)
@@ -28,26 +29,28 @@ namespace WispGame
         }
         public static Transform Create(Transform parent,int index,bool sleepy)
         {
-            if(!prefab)prefab=Resources.Load<GameObject>("Art/WispBird");
+            if(!prefab){prefab=Resources.Load<GameObject>("Art/WispV3");atelier=prefab!=null;if(!prefab)prefab=Resources.Load<GameObject>("Art/WispBird");}
             if(!prefab)return null;
             index=Mathf.Clamp(index,0,2);
             var root=new GameObject("Wisp authored character").transform;root.SetParent(parent,false);
             var obj=Object.Instantiate(prefab,root,false);obj.name="Blender Wisp mesh";
             // Blender front is -Y; Unity's imported FBX forward is +Z. Face the game camera at -Z.
             obj.transform.localRotation=Quaternion.Euler(0,180,0);
-            var tex=Resources.Load<Texture2D>("Art/"+mapNames[index]);
-            var color=index==1?new Color(.20f,.67f,.35f):index==2?new Color(.93f,.30f,.53f):new Color(.10f,.34f,.91f);
+            var tex=Resources.Load<Texture2D>("Art/"+(atelier?mapNames[index].Replace("Body","V3Body"):mapNames[index]));
+            var color=index==1?new Color(.12f,.60f,.39f):index==2?new Color(.83f,.28f,.43f):new Color(.055f,.38f,.73f);
             foreach(var r in obj.GetComponentsInChildren<Renderer>(true))
             {
                 string n=r.gameObject.name.ToLowerInvariant();
-                Color c=color;float g=.42f;Texture2D t=null;string key;
+                Color c=color;float g=.38f;Texture2D t=null;string key;
                 if(n.StartsWith("body")){c=tex?Color.white:color;t=tex;key="Painted body "+index;}
                 else if(n.Contains("catchlight")){c=Color.white;g=.75f;key="Catchlight";}
                 else if(n.StartsWith("eyewhite")){c=new Color(1,.96f,.89f);g=.54f;key="Eye white";}
                 else if(n.StartsWith("socket")){c=new Color(1,.87f,.73f);g=.35f;key="Eye socket";}
-                else if(n.StartsWith("iris")){c=new Color(.17f,.085f,.10f);g=.72f;key="Iris";}
+                else if(n.StartsWith("irisrim")){c=new Color(.07f,.035f,.025f);g=.70f;key="Iris rim";}
+                else if(n.StartsWith("iris")){c=new Color(.34f,.14f,.065f);g=.66f;key="Amber iris";}
+                else if(n.StartsWith("charm")){c=new Color(1,.62f,.16f);g=.56f;key="Charm enamel";}
                 else if(n.StartsWith("pupil")){c=new Color(.012f,.016f,.03f);g=.85f;key="Pupil";}
-                else if(n.Contains("beak")||n.StartsWith("toe")){c=n.Contains("lower")?new Color(.78f,.24f,.04f):new Color(1,.52f,.08f);g=.45f;key=n.Contains("lower")?"Beak shade":"Beak gold";}
+                else if(n.Contains("beak")||n.StartsWith("toe")){c=n.Contains("lower")?new Color(.78f,.24f,.04f):new Color(1,.62f,.16f);g=.45f;key=n.Contains("lower")?"Beak shade":"Beak gold";}
                 else {if(n.Contains("tail")||n.Contains("wing"))c=Color.Lerp(color,new Color(.08f,.10f,.28f),.2f);key="Feather "+index+" "+(n.Contains("wing")||n.Contains("tail")?"dark":"light");}
                 var m=Paint(key,c,g,t);
                 var old=r.sharedMaterials;for(int i=0;i<old.Length;i++)old[i]=m;r.sharedMaterials=old;

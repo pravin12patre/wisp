@@ -13,12 +13,12 @@ namespace WispGame
         Transform stage,model;
         string category;
         int index=-1;
-        bool sleep,island;
+        bool sleep,island,homeHero;
         float nextFrame;
         int slot;
-        public void Configure(RawImage target,int id,bool sleepy,bool onIsland)
+        public void Configure(RawImage target,int id,bool sleepy,bool onIsland,bool heroOnly=false)
         {
-            image=target;slot=++next;
+            image=target;homeHero=heroOnly;slot=++next;
             var g=new GameObject("WISP preview stage "+slot);
             stage=g.transform;stage.position=new Vector3(100+slot*12,0,0);
             var c=new GameObject("Preview camera");c.transform.SetParent(stage,false);c.transform.localPosition=new Vector3(0,0,-8);
@@ -41,7 +41,7 @@ namespace WispGame
                 {
                     WispToyArt.Island(model,new Vector3(0,-.45f,.15f),new Vector3(2.75f,1.25f,1.5f),WispToyArt.Clay(new Color(.66f,.38f,.29f)),WispToyArt.Clay(new Color(.47f,.73f,.21f)));
                 }
-                else if(!sleepy)
+                else if(!sleepy&&!homeHero)
                 {
                     if(!WispCourseArt.Create(model,"CollectionPlinth",new Vector3(0,-.84f,.08f),new Vector3(1.62f,.23f,1.15f),0))
                         WispToyArt.Blob(model,"Display plinth",new Vector3(0,-.78f,.08f),new Vector3(1.55f,.19f,1.1f),WispToyArt.Gold);
@@ -72,7 +72,7 @@ namespace WispGame
             var rt=image.rectTransform.rect;
             if(rt.width<1||rt.height<1)return;
             float aspect=Mathf.Clamp(rt.width/rt.height,.35f,3f);
-            int w=Mathf.Clamp(Mathf.RoundToInt(384*aspect),128,768),h=384;
+            int h=homeHero?768:384;int w=Mathf.Clamp(Mathf.RoundToInt(h*aspect),128,1024);
             if(!texture||texture.width!=w)
             {
                 if(texture){cam.targetTexture=null;texture.Release();Destroy(texture);}
@@ -80,10 +80,11 @@ namespace WispGame
                 texture.Create();cam.targetTexture=texture;image.texture=texture;cam.aspect=aspect;nextFrame=0;
             }
             if(Time.unscaledTime<nextFrame)return;
-            nextFrame=Time.unscaledTime+.05f;
-            cam.orthographicSize=Mathf.Max(island?1.65f:1.10f,(island?1.56f:.88f)/aspect);
+            nextFrame=Time.unscaledTime+(homeHero?.033f:.05f);
+            cam.orthographicSize=Mathf.Max(homeHero?.95f:island?1.65f:1.10f,(island?1.56f:.88f)/aspect);
             cam.transform.localPosition=new Vector3(0,island?-.13f:.04f,-8);
-            model.localRotation=Quaternion.Euler(0,Mathf.Sin(Time.unscaledTime*1.05f+slot)*7,0);
+            model.localRotation=Quaternion.Euler(0,Mathf.Sin(Time.unscaledTime*1.05f+slot)*(homeHero?4:7),0);
+            if(homeHero)model.localScale=new Vector3(1,1+.012f*Mathf.Sin(Time.unscaledTime*2.2f),1);
             cam.Render();
         }
         void OnDestroy()
